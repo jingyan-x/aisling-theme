@@ -1,0 +1,32 @@
+# 爱丝琳 · Aisling for Kettu
+
+《重返未来：1999》爱丝琳的日夜双主题。白昼用羊皮纸底和青蓝色，夜间用午夜靛紫、淡紫和暖金色。侧栏保留手写签名与星轨。
+
+**[下载 Kettu 版 0.1.5](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.5-kettu/aisling-0.1.5-kettu.zip)**　·　[Codex 版](https://github.com/jingyan-x/aisling-theme/tree/codex)　·　[全部版本](https://github.com/jingyan-x/aisling-theme/releases)
+
+![Kettu 主题日夜模拟预览](themes/aisling-kettu/assets/preview.png)
+
+## 安装
+
+在 Kettu 的「安装主题 → 从文件安装」中选中 `aisling-0.1.5-kettu.zip`，无需解压。也可以从本地仓库导入 [themes/aisling-kettu](themes/aisling-kettu) 文件夹。
+
+## 版本
+
+| 平台 | 分支 | 版本标签 | 安装包 |
+| --- | --- | --- | --- |
+| Kettu | `main` | `v0.1.5-kettu` | [aisling-0.1.5-kettu.zip](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.5-kettu/aisling-0.1.5-kettu.zip) |
+| Codex | [`codex`](https://github.com/jingyan-x/aisling-theme/tree/codex) | `v0.1.5-codex` | [aisling-0.1.5-codex.zip](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.5-codex/aisling-0.1.5-codex.zip) |
+
+## 维护
+
+角色配色和素材配方在 [character.json](characters/aisling/character.json)，侧栏与立绘布局在 [theme.css](characters/aisling/theme.css)。发布目录保留处理好的图片和字体，原图由本地维护。
+
+要从原图重新构建 Kettu 版，在新工作目录中按配方准备 `raw/`，然后运行 `npm ci` 和 `node build.mjs aisling`。输出在 `dist/aisling`。
+
+要从本分支的成品导出 Codex 版，可直接运行以下命令。最后一个参数指定新的输出目录。
+
+```sh
+node tools/codex.mjs characters/aisling themes/aisling-kettu aisling-codex
+```
+
+仅供私人使用。角色与美术素材 © Bluepoch。随附字体采用 SIL Open Font License 1.1。

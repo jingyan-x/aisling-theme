@@ -1,0 +1,240 @@
+{
+ "name": "爱丝琳 · Aisling · 夜",
+ "type": "dark",
+ "colors": {
+  "editor.background": "#19192F",
+  "editor.foreground": "#ECE8F4",
+  "editor.selectionBackground": "rgb(185 166 238 / 32%)",
+  "editorLineNumber.foreground": "#A39DBB",
+  "editorCursor.foreground": "#B9A6EE"
+ },
+ "tokenColors": [
+  {
+   "settings": {
+    "foreground": "#ECE8F4",
+    "background": "#19192F"
+   }
+  },
+  {
+   "scope": [
+    "comment",
+    "punctuation.definition.comment"
+   ],
+   "settings": {
+    "foreground": "#8F8AA8",
+    "fontStyle": "italic"
+   }
+  },
+  {
+   "scope": [
+    "keyword",
+    "storage",
+    "storage.type",
+    "storage.modifier",
+    "keyword.control",
+    "keyword.operator.new",
+    "keyword.operator.expression"
+   ],
+   "settings": {
+    "foreground": "#CEACF9"
+   }
+  },
+  {
+   "scope": [
+    "string",
+    "string.quoted",
+    "string.template",
+    "punctuation.definition.string"
+   ],
+   "settings": {
+    "foreground": "#9BDEBB"
+   }
+  },
+  {
+   "scope": [
+    "constant.character.escape",
+    "string.regexp"
+   ],
+   "settings": {
+    "foreground": "#FFABB9"
+   }
+  },
+  {
+   "scope": [
+    "constant.numeric",
+    "constant.language",
+    "constant.language.boolean",
+    "constant.other"
+   ],
+   "settings": {
+    "foreground": "#EFBF73"
+   }
+  },
+  {
+   "scope": [
+    "entity.name.function",
+    "support.function",
+    "meta.function-call entity.name.function",
+    "variable.function"
+   ],
+   "settings": {
+    "foreground": "#6FD3CF"
+   }
+  },
+  {
+   "scope": [
+    "entity.name.type",
+    "entity.name.class",
+    "support.type",
+    "support.class",
+    "entity.other.inherited-class",
+    "storage.type.primitive"
+   ],
+   "settings": {
+    "foreground": "#E8C987"
+   }
+  },
+  {
+   "scope": [
+    "variable.parameter",
+    "meta.parameter"
+   ],
+   "settings": {
+    "foreground": "#F2B8D2",
+    "fontStyle": "italic"
+   }
+  },
+  {
+   "scope": [
+    "variable",
+    "meta.definition.variable",
+    "variable.other.readwrite"
+   ],
+   "settings": {
+    "foreground": "#ECE8F4"
+   }
+  },
+  {
+   "scope": [
+    "variable.other.property",
+    "meta.object-literal.key",
+    "support.type.property-name",
+    "entity.other.attribute-name"
+   ],
+   "settings": {
+    "foreground": "#B8C6FF"
+   }
+  },
+  {
+   "scope": [
+    "entity.name.tag",
+    "meta.tag.sgml",
+    "punctuation.definition.tag"
+   ],
+   "settings": {
+    "foreground": "#B9A6EE"
+   }
+  },
+  {
+   "scope": [
+    "keyword.operator",
+    "punctuation.accessor",
+    "punctuation.separator"
+   ],
+   "settings": {
+    "foreground": "#D7B4F0"
+   }
+  },
+  {
+   "scope": [
+    "punctuation",
+    "meta.brace"
+   ],
+   "settings": {
+    "foreground": "#A39DBB"
+   }
+  },
+  {
+   "scope": [
+    "entity.name.namespace",
+    "entity.name.module",
+    "support.module"
+   ],
+   "settings": {
+    "foreground": "#CDB8FF"
+   }
+  },
+  {
+   "scope": [
+    "markup.heading",
+    "entity.name.section"
+   ],
+   "settings": {
+    "foreground": "#CEACF9",
+    "fontStyle": "bold"
+   }
+  },
+  {
+   "scope": [
+    "markup.bold"
+   ],
+   "settings": {
+    "foreground": "#EFBF73",
+    "fontStyle": "bold"
+   }
+  },
+  {
+   "scope": [
+    "markup.italic"
+   ],
+   "settings": {
+    "foreground": "#9BDEBB",
+    "fontStyle": "italic"
+   }
+  },
+  {
+   "scope": [
+    "markup.inline.raw",
+    "markup.fenced_code"
+   ],
+   "settings": {
+    "foreground": "#E8C987"
+   }
+  },
+  {
+   "scope": [
+    "markup.underline.link",
+    "string.other.link"
+   ],
+   "settings": {
+    "foreground": "#6FD3CF",
+    "fontStyle": "underline"
+   }
+  },
+  {
+   "scope": [
+    "markup.inserted"
+   ],
+   "settings": {
+    "foreground": "#7AE0BE"
+   }
+  },
+  {
+   "scope": [
+    "markup.deleted"
+   ],
+   "settings": {
+    "foreground": "#FFABB9"
+   }
+  },
+  {
+   "scope": [
+    "invalid"
+   ],
+   "settings": {
+    "foreground": "#FF9DAC",
+    "fontStyle": "underline"
+   }
+  }
+ ]
+}
