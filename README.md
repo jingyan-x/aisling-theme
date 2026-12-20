@@ -1,8 +1,12 @@
+<img align="right" src="logo.png" width="136" alt="爱丝琳 · 白昼">
+
 # 爱丝琳 · Aisling for Codex
 
 白昼用羊皮纸与青蓝色，夜间用午夜靛紫与淡紫色。原生主题包含界面配色、字体及代码高亮。可选的 Codex++ 装饰为侧栏加上金色签名与星轨，并在对话右侧显示对应的日夜立绘。
 
 **[下载 Codex 版 0.1.5](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.5-codex/aisling-0.1.5-codex.zip)**　·　[Kettu 主分支](https://github.com/jingyan-x/aisling-theme/tree/main)　·　[全部版本](https://github.com/jingyan-x/aisling-theme/releases)
+
+<br clear="right">
 
 ![启用 Codex++ 装饰的夜间模拟预览](docs/codex.png)
 
