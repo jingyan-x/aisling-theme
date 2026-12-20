@@ -21,6 +21,17 @@
 | Kettu | `main` | `v0.1.6-kettu` | [aisling-0.1.6-kettu.zip](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.6-kettu/aisling-0.1.6-kettu.zip) |
 | Codex | [`codex`](https://github.com/jingyan-x/aisling-theme/tree/codex) | `v0.1.5-codex` | [aisling-0.1.5-codex.zip](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.5-codex/aisling-0.1.5-codex.zip) |
 
+上表只列正式版，测试版在[全部版本](https://github.com/jingyan-x/aisling-theme/releases)里，标为 Pre-release。
+
+### 版号规则
+
+- 正式版的版号为 `0.x.y`，在 GitHub 上标为 Latest。
+- 两个正式版之间的每次修改都发测试版，版号后加字母：`0.1.7a`、`0.1.7b`……每修一次，字母往后进一位。测试版发成 Pre-release，不标 Latest。
+- 确认转正后，去掉字母发正式版 `0.1.7`。正式版只保留各测试版中确实起作用的改动，下一轮测试从 `0.1.8a` 开始。
+- 标签和安装包名带平台后缀，例如 `v0.1.7a-kettu`、`aisling-0.1.7a-kettu.zip`。
+- Kettu 要求主题包的 `version` 是 semver，所以 [character.json](characters/aisling/character.json) 里写 `0.1.7-a`，安装后 Kettu 显示的也是它。按 semver，`0.1.7-a` < `0.1.7-b` < `0.1.7`，正式版排在它所有测试版之后。
+- 测试版只提交源文件和标签。README 与 [themes/aisling-kettu](themes/aisling-kettu) 只在发正式版时更新。
+
 ## 维护
 
 角色配色和素材配方在 [character.json](characters/aisling/character.json)，侧栏、立绘与侧边面板在 [theme.css](characters/aisling/theme.css)。发布目录保留处理好的图片和字体，原图由本地维护。
