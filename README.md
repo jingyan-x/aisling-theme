@@ -1,8 +1,12 @@
+<img align="right" src="logo.png" width="136" alt="爱丝琳 · 白昼">
+
 # 爱丝琳 · Aisling for Kettu
 
 《重返未来：1999》爱丝琳的日夜双主题。白昼用羊皮纸底和青蓝色，夜间用午夜靛紫、淡紫和暖金色。侧栏保留手写签名与星轨。
 
 **[下载 Kettu 版 0.1.5](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.5-kettu/aisling-0.1.5-kettu.zip)**　·　[Codex 版](https://github.com/jingyan-x/aisling-theme/tree/codex)　·　[全部版本](https://github.com/jingyan-x/aisling-theme/releases)
+
+<br clear="right">
 
 ![Kettu 主题日夜模拟预览](themes/aisling-kettu/assets/preview.png)
 
