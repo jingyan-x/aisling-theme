@@ -1,0 +1,232 @@
+// Renders dist/<id> inside a Kettu-like page skeleton and screenshots it with headless Chrome.
+//   node tools/preview.mjs [id]      -> .preview/<id>-<scene>.png
+// The skeleton copies the class names, regions and slots the theme CSS hooks into (ks-session,
+// ks-thread__column, data-kettu-region, data-theme-bg-region, data-streamdown, ...). It is an
+// approximation for tuning, not the real app.
+import fs from "node:fs";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1")), "..");
+const id = process.argv[2] ?? "aisling";
+const dist = path.join(ROOT, "dist", id);
+const outDir = path.join(ROOT, ".preview");
+fs.mkdirSync(outDir, { recursive: true });
+const theme = JSON.parse(fs.readFileSync(path.join(dist, "theme.json"), "utf8"));
+
+const CHROME = ["C:/Program Files/Google/Chrome/Application/chrome.exe", "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"].find((p) => fs.existsSync(p));
+if (!CHROME) throw new Error("No Chrome or Edge found");
+
+// PREVIEW_SCENES='[{"name":"x","mode":"dark","w":1600,"h":1000,"css":"..."}]' renders only those;
+// `css` is appended after theme.css, and /__preview/... serves files from .preview/ for trials.
+const scenes = process.env.PREVIEW_SCENES ? JSON.parse(process.env.PREVIEW_SCENES) : [
+  { name: "day-1600", mode: "light", w: 1600, h: 1000 },
+  { name: "night-1600", mode: "dark", w: 1600, h: 1000 },
+  { name: "night-1920", mode: "dark", w: 1920, h: 1080 },
+  { name: "day-1920", mode: "light", w: 1920, h: 1080 },
+  { name: "day-panel-1600", mode: "light", w: 1600, h: 1000, panel: true },
+  { name: "night-scene-1600", mode: "dark", w: 1600, h: 1000, art: "assets/scene-night.webp" },
+  { name: "night-1280", mode: "dark", w: 1280, h: 800 },
+];
+
+function vars(mode) {
+  const v = theme[mode];
+  const lines = Object.entries(v.colors).map(([k, c]) => `--${k}: ${c};`);
+  const px = (n) => (typeof n === "number" ? `${n}px` : n);
+  for (const [k, t] of Object.entries(theme.tokens ?? {})) lines.push(`--${k}: ${/^(line-height|letter-spacing|weight|motion|type|spacing-scale|link-underline$)/.test(k) ? t : px(t)};`);
+  return lines.join("\n");
+}
+
+const syn = (cls, text) => `<span class="${cls}">${text}</span>`;
+const page = (s) => {
+  const v = theme[s.mode];
+  const bg = s.art ?? v.backgrounds.thread.src;
+  return `<!doctype html>
+<html lang="zh-CN" data-theme="${s.mode === "dark" ? "dark" : "light"}" data-installed-theme>
+<head><meta charset="utf-8">
+<style>
+:root { ${vars(s.mode)} --prose-size: 15px; --frame-gap: 8px; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg-sidebar); color: var(--text-primary); font: 14px/1.5 "Segoe UI", "Microsoft YaHei UI", sans-serif; overflow: hidden; }
+.ui-as-app { display: grid; grid-template-columns: ${s.side ?? 272}px minmax(0, 1fr); height: 100vh; }
+.kettu-pane-area { position: relative; display: flex; height: 100%; }
+#content { flex: 1; min-width: 0; height: 100%; }
+.kp-main-col, .kp-main-col__body { height: 100%; }
+.kettu-pane-area > [data-panel] { display: flex; }
+#content { position: relative; }
+.kp-glide-wing-clip { position: absolute; top: 0; bottom: 0; left: calc(100% - 12px); z-index: 0; width: calc(var(--glide-w, 0px) + 8px + 12px); overflow: clip; pointer-events: none; }
+.kp-glide-wing { display: block; width: 100%; height: 100%; background: var(--bg-app); border: 1px solid var(--border-subtle); border-left: 0; border-radius: 0 12px 12px 0; }
+.rp-inner { flex-grow: 1; max-width: 100%; max-height: 100%; height: 100%; overflow: auto; }
+.kp-resizer { flex: none; width: 8px; }
+.kp-pane[data-kettu-region='side-panel'] { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-subtle); background-color: var(--bg-app); color: var(--text-secondary); }
+.ui-as-side { position: relative; isolation: isolate; display: flex; flex-direction: column; padding: 10px 8px 8px 10px; background: var(--bg-sidebar); }
+.side-head { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 6px; font-weight: 650; font-size: 18px; }
+.side-head img { width: 34px; height: 34px; border-radius: 9px; }
+.side-new { margin: 6px 4px 12px; height: 34px; border-radius: 9px; background: var(--bg-surface); border: 1px solid var(--border-default); display: flex; align-items: center; padding: 0 12px; font-weight: 600; }
+[data-kettu-slot='sidebar-group'] { color: var(--sidebar-group-fg); font-size: 12px; padding: 10px 10px 4px; }
+[data-kettu-slot='sidebar-item'] { display: flex; justify-content: space-between; color: var(--sidebar-item-fg); height: 32px; align-items: center; padding: 0 10px; border-radius: var(--sidebar-item-radius); margin: 1px 2px; }
+[data-kettu-slot='sidebar-item'] small { color: var(--text-tertiary); }
+[data-kettu-slot='sidebar-item'][aria-current='page'] { background: var(--sidebar-item-active-bg); color: var(--sidebar-item-active-fg); }
+[data-kettu-slot='sidebar-item'].hover { background: var(--sidebar-item-hover-bg); color: var(--sidebar-item-hover-fg); }
+.side-foot { margin-top: auto; height: 44px; display: flex; align-items: center; padding: 0 10px; color: var(--text-secondary); border-top: 1px solid var(--border-subtle); }
+.ui-as-main { container: ui-as-main / inline-size; position: relative; min-width: 0; padding: var(--frame-gap) var(--frame-gap) var(--frame-gap) 0; }
+[data-kettu-region='sheet'] { position: relative; height: 100%; border-radius: 12px; overflow: hidden; background: var(--bg-app); box-shadow: 0 0 0 .5px var(--border-subtle), 0 1px 3px rgb(0 0 0 / 6%); }
+.ks-session { display: flex; flex-direction: column; height: 100%; }
+.bar { height: 46px; flex: none; display: flex; align-items: center; padding: 0 18px; gap: 10px; color: var(--text-secondary); font-size: 13px; }
+.bar b { color: var(--text-primary); font-weight: 600; }
+.ks-session-stage { position: relative; display: flex; flex: 1; min-height: 0; }
+.ks-session-stage__main { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+.ks-session-stage__body { position: relative; display: flex; flex: 1; flex-direction: column; min-height: 0; }
+[data-kettu-region='thread'] { position: relative; isolation: isolate; flex: 1; min-height: 0; }
+.kettu-theme-bg { z-index: -1; pointer-events: none; border-radius: inherit; position: absolute; inset: 0; overflow: hidden; }
+.kettu-theme-bg__media { pointer-events: none; width: 100%; height: 100%; position: absolute; inset: 0; display: block; }
+.scroller { position: absolute; inset: 0; overflow: hidden; }
+.ks-thread__column { max-width: var(--thread-column); margin: 0 auto; padding: 18px 32px 32px; }
+.ks-composer-gutter { flex: none; padding: 0 32px 22px; }
+.ks-composer-column { max-width: var(--thread-column); margin: 0 auto; }
+.ui-ccc__write { position: relative; background: var(--composer-bg); border: 1px solid var(--composer-border); border-radius: var(--composer-radius); padding: 14px 16px 10px; color: var(--text-placeholder); min-height: 96px; }
+.ui-ccc__tools { display: flex; align-items: center; gap: 12px; margin-top: 22px; color: var(--text-secondary); font-size: 13px; }
+[data-kettu-slot='composer-send'] { margin-left: auto; width: 32px; height: 32px; border-radius: 50%; background: var(--composer-send-bg); color: var(--composer-send-fg); display: grid; place-items: center; font-weight: 700; }
+.ks-session { --thread-column: calc(48 * var(--prose-size) + 8px); }
+.msg-user { display: flex; justify-content: flex-end; margin: 6px 0 18px; }
+[data-kettu-slot='message-user-bubble'] { background: var(--message-user-bg); color: var(--message-user-fg); border-radius: var(--message-user-radius); padding: 10px 16px; max-width: 80%; }
+.sender { display: flex; gap: 8px; align-items: center; font-weight: 650; margin-bottom: 6px; }
+.sender small { color: var(--text-tertiary); font-weight: 400; }
+.markdown { font-size: var(--prose-size); line-height: var(--line-height-prose); color: var(--text-primary); }
+.markdown code.inline { background: var(--bg-code-inline); color: var(--code-inline); padding: 1px 6px; border-radius: 5px; font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: .9em; }
+[data-streamdown='heading-2'] { font-size: 1.25em; font-weight: var(--weight-bold); margin: 6px 0 8px; }
+[data-streamdown='heading-3'] { font-size: 1.05em; font-weight: 650; margin: 14px 0 6px; }
+[data-streamdown='unordered-list'] { list-style: none; padding-left: 0; margin: 6px 0; }
+[data-streamdown='list-item'] { position: relative; padding-left: 1.6em; }
+[data-streamdown='unordered-list'] > [data-streamdown='list-item']::before { content: ''; position: absolute; top: .72em; width: 5px; height: 5px; border-radius: 50%; background: var(--text-secondary); left: calc(.5333em - 2.5px); }
+[data-streamdown='blockquote'] { margin: 12px 0; color: var(--text-secondary); }
+[data-streamdown='horizontal-rule'] { margin: 14px 0; }
+table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14px; }
+th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border-subtle); }
+[data-streamdown='table-header-cell'] { color: var(--text-secondary); font-weight: 600; }
+[data-kettu-slot='code-block'] { margin: 12px 0; border-radius: var(--code-block-radius); overflow: hidden; background: var(--bg-code-block); }
+[data-kettu-slot='code-block-header'] { height: 34px; display: flex; align-items: center; padding: 0 14px; color: var(--code-block-header-fg); background-color: var(--code-block-header-bg); font-size: 12.5px; }
+pre { margin: 0; padding: 12px 16px; font: 13px/1.65 "JetBrains Mono", "Cascadia Code", Consolas, monospace; color: var(--text-primary); }
+.k { color: var(--syntax-keyword) } .f { color: var(--syntax-function) } .s { color: var(--syntax-string) } .n { color: var(--syntax-number) } .c { color: var(--syntax-comment); font-style: italic } .t { color: var(--syntax-type) }
+.diff { font: 13px/1.7 "JetBrains Mono", Consolas, monospace; }
+.diff div { padding: 0 16px; }
+.add { background: var(--diff-add); color: var(--success); } .del { background: var(--diff-del); color: var(--danger); }
+.tool { margin: 12px 0; border: 1px solid var(--border-default); border-radius: 10px; padding: 9px 14px; color: var(--text-secondary); background: var(--bg-surface); font-size: 13px; }
+.ui-as-panel { position: relative; isolation: isolate; display: flex; flex-direction: column; margin: var(--frame-gap) var(--frame-gap) var(--frame-gap) 0; border-radius: 12px; overflow: hidden; background: var(--bg-sidebar); color: var(--text-secondary); }
+.ui-as-panel__head { height: 44px; flex: none; display: flex; align-items: center; justify-content: flex-end; padding: 0 14px; gap: 16px; color: var(--text-secondary); }
+.ui-as-panel__body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0 28px; text-align: center; }
+.panel-empty b { color: var(--text-primary); font-weight: 600; }
+.panel-empty p { margin: 0; font-size: 12.5px; color: var(--text-secondary); max-width: 230px; }
+.launcher { width: 260px; margin-top: 14px; padding: 6px; border-radius: 12px; background: var(--bg-surface); border: 1px solid var(--border-subtle); text-align: left; font-size: 13px; }
+.launcher div { display: flex; justify-content: space-between; padding: 7px 10px; color: var(--text-primary); }
+.launcher small { color: var(--text-tertiary); }
+.panel b { color: var(--text-primary); }
+</style>
+<link rel="stylesheet" href="/theme.css">${s.css ? `<style>${s.css}</style>` : ""}
+</head>
+<body>
+<div class="ui-as ui-as-app" data-panel="${s.panel ? "open" : "closed"}" style="--panel-w: ${s.panelW ?? 360}px">
+  <aside class="ui-as-side" data-kettu-region="sidebar">
+    <div class="side-head"><img src="/${v.icons.app}" alt="">Kettu</div>
+    <div class="side-new">＋ 新建会话</div>
+    <div data-kettu-slot="sidebar-group">今天</div>
+    <div data-kettu-slot="sidebar-item" aria-current="page">构建时检查对比度 <small>10:42</small></div>
+    <div data-kettu-slot="sidebar-item" class="hover">提取立绘主色 <small>10:05</small></div>
+    <div data-kettu-slot="sidebar-item">调整代码块高亮 <small>09:16</small></div>
+    <div data-kettu-slot="sidebar-group">昨天</div>
+    <div data-kettu-slot="sidebar-item">导出浅色主题 <small>18:32</small></div>
+    <div data-kettu-slot="sidebar-item">整理角色素材 <small>16:05</small></div>
+    <div data-kettu-slot="sidebar-group">过去 7 天</div>
+    <div data-kettu-slot="sidebar-item">修正 SVG 图标尺寸 <small>周三</small></div>
+    <div data-kettu-slot="sidebar-item">初始化主题项目 <small>周一</small></div>
+    <div class="side-foot">⚙ 设置</div>
+  </aside>
+  <main class="ui-as-main">
+  <div class="kettu-pane-area relative"><div id="content" data-panel><div class="min-w-0 rp-inner"><div class="kp-main-col"><div class="kp-main-col__body">
+    <div data-kettu-region="sheet">
+      <div class="ks-session">
+        <div class="bar">Theme › <b>构建时检查对比度</b></div>
+        <div class="ks-session-stage">
+          <div class="ks-session-stage__main">
+            <div class="ks-session-stage__body" data-thread-body="s1">
+              <div class="ks-thread" data-kettu-region="thread">
+                <div class="kettu-theme-bg" data-theme-bg-region="thread" aria-hidden="true">
+                  <img class="kettu-theme-bg__media" src="/${bg}" alt="" style="opacity: 1; object-fit: contain; object-position: right bottom;">
+                </div>
+                <div class="scroller"><div class="ks-thread__column">
+                  <div class="msg-user"><div data-kettu-slot="message-user-bubble">帮我给 build.mjs 加一个对比度检查，低于 4.5:1 时让构建失败。</div></div>
+                  <div class="sender">Kettu <small>10:42</small></div>
+                  <div class="markdown">
+                    <h2 data-streamdown="heading-2">已加入对比度检查</h2>
+                    <ul data-streamdown="unordered-list">
+                      <li data-streamdown="list-item">在 <code class="inline">build.mjs</code> 中按 WCAG 2 计算每组文字与背景的对比度。</li>
+                      <li data-streamdown="list-item">低于 <code class="inline">4.5:1</code> 时输出配色名称和实测值，并中止构建。</li>
+                    </ul>
+                    <div data-kettu-slot="code-block"><div data-kettu-slot="code-block-header">JavaScript</div>
+<pre>${syn("k", "function")} ${syn("f", "checkContrast")}(name, fg, bg) {
+  ${syn("k", "const")} ratio = ${syn("f", "contrastRatio")}(fg, bg); ${syn("c", "// WCAG 2")}
+  ${syn("k", "if")} (ratio &lt; ${syn("n", "4.5")}) ${syn("k", "throw new")} ${syn("t", "Error")}(${syn("s", "`${name} 对比度不足`")});
+}</pre></div>
+                    <table><thead><tr><th data-streamdown="table-header-cell">检查项</th><th data-streamdown="table-header-cell">对比度</th><th data-streamdown="table-header-cell">结果</th></tr></thead>
+                    <tbody><tr><td>正文</td><td>11.74:1</td><td style="color:var(--success)">通过</td></tr><tr><td>次要文字</td><td>6.68:1</td><td style="color:var(--success)">通过</td></tr></tbody></table>
+                    <blockquote data-streamdown="blockquote">立绘只在正文列之外显现，靠近文字的一侧渐隐。</blockquote>
+                    <div data-kettu-slot="code-block" class="diff"><div class="del">- for (const pair of pairs) logContrast(pair);</div><div class="add">+ for (const p of pairs) checkContrast(p.name, p.fg, p.bg);</div></div>
+                    <div class="tool">▸ 已运行 3 个命令 · 2.4 秒</div>
+                    <hr data-streamdown="horizontal-rule">
+                    <h3 data-streamdown="heading-3">下一步</h3>
+                    <p style="color:var(--text-secondary)">在 Kettu 里导入 <span style="color:var(--link)">dist/aisling</span>，分别看白昼和夜。</p>
+                  </div>
+                </div></div>
+              </div>
+            </div>
+            <div class="ks-composer-gutter"><div class="ks-composer-column">
+              <div class="kettu-composer" data-kettu-region="composer"><div class="ui-ccc"><div class="ui-ccc__body"><div class="ui-ccc__write">继续对话，输入 @ 引用文件…
+                <div class="ui-ccc__tools">＋ · GPT · 高<span data-kettu-slot="composer-send">↑</span></div></div></div></div></div>
+            </div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div></div></div>${s.glide ? `<span class="kp-glide-wing-clip" style="--glide-w: ${s.glide}px"><span class="kp-glide-wing"></span></span>` : ""}</div>
+  ${s.panel ? `<div class="kp-resizer"></div><div data-panel style="flex: none; width: ${s.panelW ?? 360}px"><div class="min-w-0 rp-inner"><div class="kp-pane" data-kettu-region="side-panel" data-side-panel="s1" data-pane="surfaces"><header class="ui-as-panel__head">⤢ ◫</header><div class="ui-as-panel__body panel-empty"><b>在侧边面板里打开</b><p>会话旁边打开的东西都排在一排标签里，智能体打开的也在这里。</p><div class="launcher"><div>终端<small>T</small></div><div>网页<small>P</small></div><div>文件<small>F</small></div><div>Git<small>G</small></div><div>产物<small>A</small></div><div>侧聊<small>Ctrl+/</small></div></div></div></div></div></div>` : ""}
+  </div>
+  </main>
+</div>
+</body></html>`;
+};
+
+const MIME = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".json": "application/json" };
+const pages = new Map(scenes.map((s) => [`/__${s.name}.html`, page(s)]));
+if (process.env.PREVIEW_DUMP) for (const [k, v] of pages) fs.writeFileSync(path.join(outDir, k.slice(3)), v);
+const server = http.createServer((req, res) => {
+  const url = decodeURIComponent(req.url.split("?")[0]);
+  if (pages.has(url)) return res.writeHead(200, { "content-type": MIME[".html"] }).end(pages.get(url));
+  if (url.startsWith("/__preview/")) {
+    const f = path.join(outDir, url.slice("/__preview/".length));
+    if (f.startsWith(outDir) && fs.existsSync(f)) return res.writeHead(200, { "content-type": MIME[path.extname(f)] ?? "application/octet-stream" }).end(fs.readFileSync(f));
+    return res.writeHead(404).end();
+  }
+  const file = path.join(dist, url);
+  if (!file.startsWith(dist) || !fs.existsSync(file)) return res.writeHead(404).end();
+  res.writeHead(200, { "content-type": MIME[path.extname(file)] ?? "application/octet-stream" }).end(fs.readFileSync(file));
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const port = server.address().port;
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), "kettu-preview-"));
+try {
+  for (const s of scenes) {
+    const png = path.join(outDir, `${id}-${s.name}.png`);
+    await new Promise((resolve, reject) => {
+      // run chrome asynchronously so the server keeps answering
+      import("node:child_process").then(({ execFile }) =>
+        execFile(CHROME, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--disable-lcd-text", `--window-size=${s.w},${s.h}`, "--force-device-scale-factor=1", "--force-color-profile=srgb", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--virtual-time-budget=2500", `--user-data-dir=${profile}`, `--screenshot=${png}`, `http://127.0.0.1:${port}/__${s.name}.html`], (err) => (err ? reject(err) : resolve())),
+      );
+    });
+    console.log("wrote", path.relative(ROOT, png));
+  }
+} finally {
+  server.close();
+  fs.rmSync(profile, { recursive: true, force: true });
+}

@@ -1,0 +1,13 @@
+{
+  "name": "kettu-anime-theme-kit",
+  "private": true,
+  "type": "module",
+  "description": "Build Kettu Format 2 anime character themes from a character spec.",
+  "scripts": {
+    "build": "node build.mjs",
+    "check": "node tools/check-contrast.mjs dist"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
+  }
+}

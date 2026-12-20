@@ -1,0 +1,15 @@
+# Local artwork, design drafts and working builds
+/raw/
+/mockups/
+/mockups-ai/
+/.preview/
+/dist/
+/release/
+node_modules/
+
+# Local configuration
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-100 -100 200 200" width="400" height="400">
+  <defs>
+    <radialGradient id="corona" cx="0" cy="0" r="100" gradientUnits="userSpaceOnUse">
+      <stop offset="0.28" stop-color="{{coronaInner}}" stop-opacity="0"/>
+      <stop offset="0.335" stop-color="{{coronaRim}}" stop-opacity="0.42"/>
+      <stop offset="0.38" stop-color="{{coronaMid}}" stop-opacity="0.26"/>
+      <stop offset="0.55" stop-color="{{coronaOuter}}" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="{{coronaOuter}}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="disc" cx="0" cy="0" r="35" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="{{disc}}" stop-opacity="0.62"/>
+      <stop offset="0.8" stop-color="{{discEdge}}" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="{{discFade}}" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle r="100" fill="url(#corona)"/>
+  <circle r="35" fill="url(#disc)"/>
+</svg>

@@ -1,0 +1,8 @@
+{
+  "light": { "codeThemeId": "rose-pine", "contrast": 48 },
+  "dark": { "codeThemeId": "tokyo-night", "contrast": 62 },
+  "fonts": {
+    "ui": null,
+    "code": "\"JetBrains Mono\", \"Cascadia Mono\", Consolas, monospace"
+  }
+}

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{title}} · Codex 主题预览</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: var(--surface); color: var(--ink); font: 14px/1.6 system-ui, sans-serif }
+  :root { --muted: color-mix(in srgb, var(--ink) 69%, var(--surface)); --line: color-mix(in srgb, var(--ink) 13%, transparent); --tint: color-mix(in srgb, var(--accent) 15%, var(--surface)) }
+  html[data-theme=dark] { color-scheme: dark }
+  header, footer, .tools, .switch { display: flex; align-items: center; gap: 12px }
+  header { padding: 14px 22px; border-bottom: 1px solid var(--line); flex-wrap: wrap }
+  header strong { font-size: 16px; margin-right: auto; letter-spacing: .02em }
+  button, label { cursor: pointer; font: inherit }
+  button { padding: 6px 14px; border: 0; background: transparent; color: inherit; border-radius: 8px }
+  .switch { padding: 3px; gap: 2px; border-radius: 11px; background: var(--line) }
+  [aria-pressed=true] { background: var(--surface); box-shadow: 0 1px 4px #0002 }
+  input { accent-color: var(--accent); vertical-align: middle }
+  #copy { background: var(--accent); color: var(--surface); font-weight: 650; min-width: 106px }
+  main { min-height: 0; flex: 1; display: flex }
+  aside { display: flex; flex-direction: column; width: clamp(224px,19vw,308px); background: color-mix(in srgb,var(--surface) 96%,black); padding: 18px 10px 10px; border-right: 1px solid var(--line) }
+  nav { flex: 1; overflow: auto; min-height: 0 }
+  nav div, .shrink-0 { padding: 7px 12px; border-radius: 9px }
+  nav small { display: block; margin: 26px 12px 7px }
+  small, .tools, footer, label { color: var(--muted) }
+  .selected, .prompt { background: var(--tint) }
+  section { min-width: 0; flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 0 24px }
+  .thread-scroll-container { min-height: 0; flex: 1; overflow-y: auto; padding: 7vh 0 40px }
+  article, .composer { width: min(720px, 100%); margin: auto }
+  .prompt { width: fit-content; margin-left: auto; padding: 10px 17px; border-radius: 17px; margin-bottom: 38px }
+  h2 { font-size: 20px; letter-spacing: .01em }
+  article { font-size: 15px }
+  pre, .composer { background: color-mix(in srgb,var(--surface) 96%,var(--ink)); border: 1px solid var(--line); border-radius: 16px; padding: 17px; overflow: auto }
+  pre { font: 14px/1.9 "Cascadia Mono", Consolas, monospace }
+  .composer { margin-bottom: 4vh; border-radius: 24px; color: var(--muted); box-shadow: 0 4px 24px #0000000a }
+  .tools { margin-top: 32px }
+  .send { margin-left: auto; background: var(--ink); color: var(--surface); border-radius: 50%; width: 32px; height: 32px; text-align: center; line-height: 32px; font-size: 20px }
+  footer { justify-content: center; padding: 9px 18px; border-top: 1px solid var(--line); font-size: 13px }
+  b { color: var(--accent) }
+  [data-theme=dark] pre { background: #1a1b26; color: #c0caf5; --accent: #bb9af7; --gold: #0db9d7 }
+  [data-theme=light] pre { background: #faf4ed; color: #575279; --accent: #286983; --gold: #56949f }
+  em { color: var(--gold); font-style: normal }
+  del { color: var(--removed) }
+  ins { color: var(--added); text-decoration: none }
+  textarea { width: min(90vw,640px); height: 12em; font: 13px monospace }
+  dialog { background: var(--surface); color: inherit; border: 1px solid var(--line); border-radius: 12px }
+  @media(max-width: 760px) { aside { display: none } header strong { width: 100% } header { padding: 10px; gap: 7px } section { padding: 0 12px } button { padding-inline: 9px } }
+</style>
+<style id="art">{{art}}</style>
+<header>
+  <strong>{{title}}　<small>Codex 预览</small></strong>
+  <div class="switch">
+    <button data-mode="light">白昼</button>
+    <button data-mode="dark">夜间</button>
+  </div>
+  <label><input id="decor" type="checkbox" checked> Codex++ 装饰</label>
+  <button id="copy">复制主题</button>
+</header>
+<main>
+  <aside data-sidebar-navigation-root data-sidebar-flat>
+    <nav>
+      <div>＋　新对话</div><div>⌕　搜索</div>
+      <small>项目</small>
+      <div>▾　Observatory</div>
+      <div class="selected">　星图配色</div><div>　望远镜校准记录</div><div>　导出本月观测日志</div>
+    </nav>
+    <div class="shrink-0">⚙　设置</div>
+  </aside>
+  <section data-request-input-activity-root>
+    <div class="thread-scroll-container">
+      <article>
+        <div class="prompt">把星图上选中的星星换成金色。</div>
+        <h2>星图配色</h2>
+        <p>选中的星星会用<em>金色</em>标出，其他星星沿用原来的颜色。</p>
+        <pre><small>TypeScript</small>
+
+<b>function</b> starColor(selected: <em>boolean</em>) {
+  <b>return</b> selected ? palette.gold : palette.ink
+}</pre>
+        <p><small>star-map.ts　</small> <ins>+3</ins>　<del>−1</del></p>
+      </article>
+    </div>
+    <div class="composer">继续对话
+      <div class="tools">＋　Codex <span class="send">↑</span></div>
+    </div>
+  </section>
+</main>
+<footer id="hint" role="status"></footer>
+<dialog><p>按 Ctrl+C 复制下方主题串，然后到 Codex 的「设置 → 外观」导入。</p>
+  <textarea readonly></textarea><form method="dialog"><button>关闭</button></form>
+</dialog>
+<script type="text/plain" id="light">{{light}}</script>
+<script type="text/plain" id="dark">{{dark}}</script>
+<script>
+  const root = document.documentElement
+  const modes = document.querySelectorAll('[data-mode]')
+  const hint = document.querySelector('#hint')
+  const current = () => document.getElementById(root.dataset.theme).textContent
+  const variant = () => root.dataset.theme === 'dark' ? '深色' : '浅色'
+  function select(mode) {
+    root.dataset.theme = mode
+    for (const btn of modes) btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode))
+    const {theme:t, codeThemeId} = JSON.parse(current().slice('codex-theme-v1:'.length))
+    const colors = {surface:t.surface, accent:t.accent, ink:t.ink, gold:t.semanticColors.skill, added:t.semanticColors.diffAdded, removed:t.semanticColors.diffRemoved}
+    for (const [name,value] of Object.entries(colors)) root.style.setProperty('--'+name, value)
+    hint.textContent = '模拟预览 · ' + variant() + '主题使用 ' + codeThemeId + ' 高亮。复制的主题串只含原生外观，装饰需单独启用。'
+  }
+  for (const btn of modes) btn.onclick = () => select(btn.dataset.mode)
+  document.querySelector('#decor').onchange = event => {
+    document.querySelector('#art').sheet.disabled = !event.target.checked
+  }
+  document.querySelector('#copy').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(current())
+      hint.textContent = '已复制。在 Codex「设置 → 外观 → ' + variant() + '主题」中点「导入」。'
+    } catch {
+      const area = document.querySelector('textarea')
+      area.value = current()
+      document.querySelector('dialog').showModal()
+      area.select()
+    }
+  }
+  select('dark')
+</script>
+</html>
