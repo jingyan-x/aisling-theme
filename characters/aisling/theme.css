@@ -153,16 +153,19 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-
 
 /* ------------------------------------------------------------------ the session follows the panel
 
-   Kettu lays the session out at its new width at once and slides the panel in (or out) over
-   0.42s; to hide the jump it stretches a plain stand-in of the card under the panel while it
-   opens. Instead the session's column itself follows the panel's edge, with the panel's own
-   timing, so the reading column, the composer and the scrollbar glide over to their new place:
-     opening  the column starts as wide as the panel's start leaves it and narrows with it
-     closing  Kettu reveals the full-width session from under a clip; the column widens under
-              the clip's edge instead of being there already
-   The stand-in goes, and the gap between the session and the panel is the desk, opaque, so the
-   two read apart; while the panel opens the session covers the gap's place, and the gap shows
-   the desk behind as the two part. */
+   Kettu lays the session out at its new width at once and, for 420ms, marks the pane area with
+   data-glide. Opening, it either slides the panel in over a plain stand-in of the stretched card
+   (data-glide-ready=split) or simply fades the panel in where it lands (overlay); closing, it
+   slides the panel out and reveals the full-width session from under a clip. Either way the
+   reading column jumped. Instead the session's column follows the panel's edge, with the panel's
+   own timing, so the column, the composer and the scrollbar glide to their new place:
+     opening  the column starts as wide as the whole pane area (the area is a size container
+              while it opens) and narrows as the panel slides in; where Kettu only fades the
+              panel in, the panel slides in too
+     closing  the column widens under the clip's edge instead of being there already
+   The stand-in goes. The gap between the session and the panel is the desk, opaque, so the two
+   read apart; while the panel opens the session covers the gap's place, and the gap shows the
+   desk behind as the two part. */
 .kettu-pane-area .kp-glide-wing-clip {
   display: none;
 }
@@ -171,27 +174,53 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-
   background: var(--bg-desk, var(--bg-sidebar));
 }
 
+.kettu-pane-area[data-glide='open'] {
+  container-type: inline-size;
+}
+
 .kettu-pane-area[data-glide='open'] > .kp-resizer {
   background: transparent;
 }
 
-.kettu-pane-area[data-glide='open'][data-glide-ready='split'] > #content > div {
+.kettu-pane-area[data-glide='open'] > #content {
+  position: relative;
+  z-index: 1;
+}
+
+.kettu-pane-area[data-glide='open'] > #content > div {
   overflow: visible !important;
+}
+
+/* the column may be a flex item, which would shrink back into its box: it is meant to stand out */
+.kettu-pane-area[data-glide='open'] > #content .kp-main-col {
+  flex-shrink: 0;
+  max-width: none;
+  animation: ais-glide-open-col calc(0.42s * var(--motion-scale, 1)) var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+.kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > [data-panel]:not(#content) {
+  position: relative;
+  z-index: 2;
+  animation: ais-glide-open-panel calc(0.42s * var(--motion-scale, 1)) both;
+}
+
+/* Kettu's own slide eases out hard (most of the way in the first tenth of a second) and the column
+   keeps pace with it; where the slide is ours, both take an even curve that reads as a slide */
+.kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > #content .kp-main-col,
+.kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > [data-panel]:not(#content) {
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* a moving box cannot hold a picture fixed to the window: while it slides it is plain card */
+.kettu-pane-area[data-glide] > [data-panel]:not(#content) {
+  background-image: none !important;
 }
 
 /* Kettu resets its glide measures on every element and lets only the pane area's children inherit
    them, so the session's column takes them back */
 .kettu-pane-area > #content :is(div:has(> .kp-main-col), .kp-main-col) {
   --kp-glide-w: inherit;
-  --kp-glide-open-x: inherit;
   --kp-glide-from-x: inherit;
-}
-
-.kettu-pane-area[data-glide='open'][data-glide-ready='split'] > #content .kp-main-col {
-  /* it may be a flex item, which would shrink back to its box: it is meant to stand out of it */
-  flex-shrink: 0;
-  max-width: none;
-  animation: ais-glide-open-col calc(0.42s * var(--motion-scale, 1)) var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
 .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .kp-main-col {
@@ -199,8 +228,13 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-
 }
 
 @keyframes ais-glide-open-col {
-  from { width: calc(100% + var(--kp-glide-open-x, 0px)); }
+  from { width: 100cqw; }
   to { width: 100%; }
+}
+
+@keyframes ais-glide-open-panel {
+  from { transform: translateX(calc(100% + var(--sheet-gap, 8px))); }
+  to { transform: none; }
 }
 
 @keyframes ais-glide-close-col {
@@ -209,12 +243,14 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kettu-pane-area[data-glide] > #content .kp-main-col {
+  .kettu-pane-area[data-glide] > #content .kp-main-col,
+  .kettu-pane-area[data-glide] > [data-panel]:not(#content) {
     animation: none;
   }
 }
 
-:root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > #content .kp-main-col {
+:root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > #content .kp-main-col,
+:root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > [data-panel]:not(#content) {
   animation: none;
 }
 
