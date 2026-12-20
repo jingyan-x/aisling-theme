@@ -179,11 +179,19 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-
   overflow: visible !important;
 }
 
-.kettu-pane-area[data-glide='open'][data-glide-ready='split'] > #content > div > .kp-main-col {
+/* Kettu resets its glide measures on every element and lets only the pane area's children inherit
+   them, so the session's column takes them back */
+.kettu-pane-area > #content :is(div:has(> .kp-main-col), .kp-main-col) {
+  --kp-glide-w: inherit;
+  --kp-glide-open-x: inherit;
+  --kp-glide-from-x: inherit;
+}
+
+.kettu-pane-area[data-glide='open'][data-glide-ready='split'] > #content .kp-main-col {
   animation: ais-glide-open-col calc(0.42s * var(--motion-scale, 1)) var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
-.kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content > div > .kp-main-col {
+.kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .kp-main-col {
   animation: ais-glide-close-col calc(0.42s * var(--motion-scale, 1)) var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
@@ -198,12 +206,12 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kettu-pane-area[data-glide] > #content > div > .kp-main-col {
+  .kettu-pane-area[data-glide] > #content .kp-main-col {
     animation: none;
   }
 }
 
-:root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > #content > div > .kp-main-col {
+:root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > #content .kp-main-col {
   animation: none;
 }
 
