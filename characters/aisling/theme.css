@@ -188,6 +188,9 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-
 }
 
 .kettu-pane-area[data-glide='open'][data-glide-ready='split'] > #content .kp-main-col {
+  /* it may be a flex item, which would shrink back to its box: it is meant to stand out of it */
+  flex-shrink: 0;
+  max-width: none;
   animation: ais-glide-open-col calc(0.42s * var(--motion-scale, 1)) var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
