@@ -2,7 +2,7 @@
  "name": "爱丝琳 · Aisling · 夜",
  "type": "dark",
  "colors": {
-  "editor.background": "#19192F",
+  "editor.background": "#1C1B36",
   "editor.foreground": "#ECE8F4",
   "editor.selectionBackground": "rgb(185 166 238 / 32%)",
   "editorLineNumber.foreground": "#A39DBB",
@@ -12,7 +12,7 @@
   {
    "settings": {
     "foreground": "#ECE8F4",
-    "background": "#19192F"
+    "background": "#1C1B36"
    }
   },
   {

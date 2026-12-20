@@ -1,5 +1,10 @@
 // Builds a Kettu Format 2 theme package from characters/<id>/.
 //   node build.mjs [id]          -> dist/<id>/
+//   node build.mjs <id> <variant> -> dist/<id>-<variant>/
+//     character.json variants.<variant> may set name, version, description, tokens,
+//     palette.light|dark (palette roles), colors.light|dark (final colour keys) and css (a file
+//     appended to theme.css). Give a variant a name with its own ASCII words: Kettu derives the
+//     installed theme's id from them, so it installs beside the main theme instead of over it.
 // The character folder holds character.json (palette + art recipe), theme.css and decor templates.
 import fs from "node:fs";
 import path from "node:path";
@@ -10,7 +15,16 @@ const ROOT = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z
 const id = process.argv[2] ?? "aisling";
 const charDir = path.join(ROOT, "characters", id);
 const spec = JSON.parse(fs.readFileSync(path.join(charDir, "character.json"), "utf8"));
-const out = path.join(ROOT, "dist", id);
+const variantName = process.argv[3];
+const variant = variantName ? spec.variants?.[variantName] : null;
+if (variantName && !variant) throw new Error(`character.json has no variant "${variantName}"`);
+if (variant) {
+  for (const k of ["name", "version", "description"]) if (variant[k]) spec[k] = variant[k];
+  Object.assign(spec.tokens, variant.tokens ?? {});
+  for (const m of ["light", "dark"]) Object.assign(spec.palette[m], variant.palette?.[m] ?? {});
+}
+const outName = variant ? `${id}-${variantName}` : id;
+const out = path.join(ROOT, "dist", outName);
 const assets = path.join(out, "assets");
 
 fs.rmSync(out, { recursive: true, force: true });
@@ -313,6 +327,22 @@ async function processArt(name, r) {
     buf = await sharp(buf).composite([{ input: mask, blend: "dest-out" }]).png().toBuffer();
   }
 
+  if (r.fade) {
+    // Bake soft edges into the picture's alpha, so they travel with it wherever CSS places it.
+    // fade.left|right|top|bottom: [[offset 0-1 from that edge, opacity 0-1], ...]
+    const W = meta.width, H = meta.height;
+    const dir = { left: [0, 0, 1, 0], right: [1, 0, 0, 0], top: [0, 0, 0, 1], bottom: [0, 1, 0, 0] };
+    for (const [edge, stops] of Object.entries(r.fade)) {
+      const [x1, y1, x2, y2] = dir[edge];
+      const s = stops.map(([o, a]) => `<stop offset="${o}" stop-color="#fff" stop-opacity="${a}"/>`).join("");
+      const mask = Buffer.from(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs><linearGradient id="g" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${s}</linearGradient></defs>` +
+          `<rect width="${W}" height="${H}" fill="url(#g)"/></svg>`,
+      );
+      buf = await sharp(buf).composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
+    }
+  }
+
   if (r.square) {
     const inner = Math.round(r.square * (1 - 2 * (r.padding ?? 0)));
     const fitted = await sharp(buf).resize({ width: inner, height: inner, fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 }, kernel: "lanczos3" }).png().toBuffer();
@@ -365,7 +395,7 @@ function renderDecor() {
 
 async function preview() {
   // prefer renders of the built theme (tools/preview.mjs), fall back to the early mockups
-  const rendered = (n) => path.join(ROOT, ".preview", `${id}-${n}-1600.png`);
+  const rendered = (n) => path.join(ROOT, ".preview", `${outName}-${n}-1600.png`);
   const day = fs.existsSync(rendered("day")) ? rendered("day") : path.join(ROOT, "mockups", "day.png");
   const night = fs.existsSync(rendered("night")) ? rendered("night") : path.join(ROOT, "mockups", "night.png");
   if (!fs.existsSync(day) || !fs.existsSync(night)) return undefined;
@@ -394,6 +424,9 @@ const previewFile = await preview();
 
 const light = colorsFor(spec.palette.light, "light");
 const dark = colorsFor(spec.palette.dark, "dark");
+// final colour keys the palette roles do not reach (character.json colors, then a variant's)
+Object.assign(light, spec.colors?.light ?? {}, variant?.colors?.light ?? {});
+Object.assign(dark, spec.colors?.dark ?? {}, variant?.colors?.dark ?? {});
 fs.writeFileSync(path.join(assets, "code", "aisling-day.json"), JSON.stringify(codeTheme(spec.palette.light, "light"), null, 1));
 fs.writeFileSync(path.join(assets, "code", "aisling-night.json"), JSON.stringify(codeTheme(spec.palette.dark, "dark"), null, 1));
 
@@ -424,6 +457,7 @@ const theme = {
 };
 fs.writeFileSync(path.join(out, "theme.json"), JSON.stringify(theme, null, 2) + "\n");
 fs.copyFileSync(path.join(charDir, "theme.css"), path.join(out, "theme.css"));
+if (variant?.css) fs.appendFileSync(path.join(out, "theme.css"), "\n" + fs.readFileSync(path.join(charDir, variant.css), "utf8"));
 
 // decor templates are rendered for both modes; drop the renders the stylesheet never uses
 {
@@ -439,7 +473,7 @@ const report = (ok, msg) => {
   if (!ok) failed = true;
 };
 
-console.log(`\nBuilt dist/${id}`);
+console.log(`\nBuilt dist/${outName}`);
 for (const [mode, colors] of [["light", light], ["dark", dark]]) {
   const flat = contrastIssues(colors);
   report(flat.length === 0, `${mode}: flat colours, Kettu contrast pairs — ${flat.length ? flat.map((i) => `${i.fg}/${i.bg} ${i.ratio.toFixed(2)}`).join(", ") : "all ≥ 4.5 (3 for controls)"}`);

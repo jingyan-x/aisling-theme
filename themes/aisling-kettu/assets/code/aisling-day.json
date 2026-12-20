@@ -2,7 +2,7 @@
  "name": "爱丝琳 · Aisling · 白昼",
  "type": "light",
  "colors": {
-  "editor.background": "#FBF8F1",
+  "editor.background": "#FFFEFA",
   "editor.foreground": "#26313D",
   "editor.selectionBackground": "rgb(29 107 128 / 22%)",
   "editorLineNumber.foreground": "#59605F",
@@ -12,7 +12,7 @@
   {
    "settings": {
     "foreground": "#26313D",
-    "background": "#FBF8F1"
+    "background": "#FFFEFA"
    }
   },
   {

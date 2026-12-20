@@ -39,6 +39,45 @@ function vars(mode) {
 }
 
 const syn = (cls, text) => `<span class="${cls}">${text}</span>`;
+
+// The side panel's body, by pane, in Kettu's real structure. The terminal is a canvas painted
+// opaque with --terminal-background, as xterm's renderer does (Kettu leaves allowTransparency
+// off), with xterm's overview ruler and its default white 1px outline.
+const paneBody = (s) => {
+  if (s.pane === "terminal")
+    return `<div class="kp-tbox"><div class="kp-tscreen"><div class="kp-tscreen__xterm"><div class="xterm"><div class="xterm-scrollable-element"></div><div class="xterm-screen"><canvas class="xt"></canvas></div><canvas class="xterm-decoration-overview-ruler"></canvas></div></div></div></div>
+<script>
+addEventListener('load', () => {
+  const css = getComputedStyle(document.documentElement), v = (n) => css.getPropertyValue(n).trim();
+  for (const c of document.querySelectorAll('canvas.xt')) {
+    const box = c.closest('.kp-tscreen__xterm'); c.width = box.clientWidth; c.height = box.clientHeight;
+    const g = c.getContext('2d'); g.fillStyle = v('--terminal-background'); g.fillRect(0, 0, c.width, c.height);
+    g.font = '12.5px "JetBrains Mono", Consolas, monospace'; g.textBaseline = 'top';
+    const lines = [['--terminal-foreground', 'Windows PowerShell 5.1'], ['--terminal-foreground', 'Copyright (C) Microsoft Corporation.'], ['', ''],
+      ['--ansi-green', 'PS E:/Project/Theme> node build.mjs aisling'], ['--terminal-foreground', 'Built dist/aisling'], ['--ansi-cyan', '  ok  light: flat colours'],
+      ['--ansi-cyan', '  ok  dark: flat colours'], ['--ansi-yellow', '  ..  21 art pairs (expected)'], ['--ansi-magenta', 'Build OK'], ['--ansi-blue', 'PS E:/Project/Theme> _']];
+    lines.forEach(([k, t], i) => { if (!k) return; g.fillStyle = v(k); g.fillText(t, 0, i * 20); });
+  }
+  // xterm's viewport paints the theme background inline on its scrollable element
+  for (const e of document.querySelectorAll('.xterm-scrollable-element')) e.style.backgroundColor = v('--terminal-background');
+  for (const r of document.querySelectorAll('canvas.xterm-decoration-overview-ruler')) {
+    r.width = 8; r.height = r.parentElement.clientHeight; const g = r.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1, r.height);
+  }
+});
+</script>`;
+  if (s.pane === "files")
+    return `<div class="kp-files"><div class="kp-files-ws__stage"><div class="kp-rail">▾ characters / aisling<br>&nbsp;&nbsp;character.json<br>&nbsp;&nbsp;theme.css<br>▸ tools</div><div class="kp-doc"><div class="cm-editor"><div class="cm-scroller"><div class="cm-gutters">1<br>2<br>3<br>4<br>5<br>6</div><div class="cm-content">{
+  "id": "aisling",
+  "name": "爱丝琳 · Aisling",
+  "version": "0.1.8",
+  "license": "private"
+}</div></div></div></div></div></div>`;
+  if (s.pane === "git")
+    return `<div style="flex:1;min-height:0;background:var(--bg-app);padding:12px;font-size:13px;color:var(--text-primary)">main · 2 个改动<div style="margin-top:10px;background:var(--bg-surface);border-radius:8px;padding:10px;color:var(--text-secondary)">M characters/aisling/theme.css<br>M build.mjs</div><div style="margin-top:10px;background:var(--bg-code-block);border-radius:8px;padding:10px;font-family:Consolas">+ backdrop-filter: blur(10px);</div></div>`;
+  if (s.pane === "chat")
+    return `<div class="kc-rail"><div class="kc-empty"><div class="kc-empty__title">✳ 问 Claude Code 一句</div><ul class="kc-empty__lines"><li>看得到这个会话到现在的全部对话，连正在跑的这一轮，只缺还在写的那条回复</li><li>不打断它，问答也不进对话</li><li>不用工具；要查文件、跑命令，请在主对话里说</li><li>用这个会话的额度，和主会话共用缓存</li></ul></div><div class="kc-box">问点什么…</div></div>`;
+  return `<div class="kp-body ui-as-panel__body panel-empty"><b>在侧边面板里打开</b><p>会话旁边打开的东西都排在一排标签里，智能体打开的也在这里。</p><div role="menu" data-surface-list="s1"><div>终端<small>T</small></div><div>网页<small>P</small></div><div>文件<small>F</small></div><div>Git<small>G</small></div><div>产物<small>A</small></div><div>侧聊<small>Ctrl+/</small></div></div></div>`;
+};
 const page = (s) => {
   const v = theme[s.mode];
   const bg = s.art ?? v.backgrounds.thread.src;
@@ -57,14 +96,14 @@ body { background: var(--bg-sidebar); color: var(--text-primary); font: 14px/1.5
 .kettu-pane-area > [data-panel] { display: flex; }
 #content { position: relative; }
 .kp-glide-wing-clip { position: absolute; top: 0; bottom: 0; left: calc(100% - 12px); z-index: 0; width: calc(var(--glide-w, 0px) + 8px + 12px); overflow: clip; pointer-events: none; }
-.kp-glide-wing { display: block; width: 100%; height: 100%; background: var(--bg-app); border: 1px solid var(--border-subtle); border-left: 0; border-radius: 0 12px 12px 0; }
+.kp-glide-wing { display: block; width: 100%; height: 100%; background: var(--bg-app); border: 1px solid var(--border-subtle); border-left: 0; border-radius: 0 var(--radius-card) var(--radius-card) 0; }
 .rp-inner { flex-grow: 1; max-width: 100%; max-height: 100%; height: 100%; overflow: auto; }
 .kp-resizer { flex: none; width: 8px; }
-.kp-pane[data-kettu-region='side-panel'] { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: 12px; overflow: hidden; border: 1px solid var(--border-subtle); background-color: var(--bg-app); color: var(--text-secondary); }
+.kp-pane[data-kettu-region='side-panel'] { position: relative; display: flex; flex-direction: column; height: 100%; border-radius: var(--radius-card); overflow: hidden; border: 1px solid var(--border-subtle); background-color: var(--bg-app); color: var(--text-secondary); }
 .ui-as-side { position: relative; isolation: isolate; display: flex; flex-direction: column; padding: 10px 8px 8px 10px; background: var(--bg-sidebar); }
 .side-head { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 6px; font-weight: 650; font-size: 18px; }
 .side-head img { width: 34px; height: 34px; border-radius: 9px; }
-.side-new { margin: 6px 4px 12px; height: 34px; border-radius: 9px; background: var(--bg-surface); border: 1px solid var(--border-default); display: flex; align-items: center; padding: 0 12px; font-weight: 600; }
+.side-new { margin: 6px 4px 12px; height: 34px; border-radius: var(--button-radius); background: var(--bg-surface); border: 1px solid var(--border-default); display: flex; align-items: center; padding: 0 12px; font-weight: 600; }
 [data-kettu-slot='sidebar-group'] { color: var(--sidebar-group-fg); font-size: 12px; padding: 10px 10px 4px; }
 [data-kettu-slot='sidebar-item'] { display: flex; justify-content: space-between; color: var(--sidebar-item-fg); height: 32px; align-items: center; padding: 0 10px; border-radius: var(--sidebar-item-radius); margin: 1px 2px; }
 [data-kettu-slot='sidebar-item'] small { color: var(--text-tertiary); }
@@ -72,7 +111,7 @@ body { background: var(--bg-sidebar); color: var(--text-primary); font: 14px/1.5
 [data-kettu-slot='sidebar-item'].hover { background: var(--sidebar-item-hover-bg); color: var(--sidebar-item-hover-fg); }
 .side-foot { margin-top: auto; height: 44px; display: flex; align-items: center; padding: 0 10px; color: var(--text-secondary); border-top: 1px solid var(--border-subtle); }
 .ui-as-main { container: ui-as-main / inline-size; position: relative; min-width: 0; padding: var(--frame-gap) var(--frame-gap) var(--frame-gap) 0; }
-[data-kettu-region='sheet'] { position: relative; height: 100%; border-radius: 12px; overflow: hidden; background: var(--bg-app); box-shadow: 0 0 0 .5px var(--border-subtle), 0 1px 3px rgb(0 0 0 / 6%); }
+[data-kettu-region='sheet'] { position: relative; height: 100%; border-radius: var(--radius-card); overflow: hidden; background: var(--bg-app); box-shadow: 0 0 0 .5px var(--border-subtle), 0 1px 3px rgb(0 0 0 / 6%); }
 .ks-session { display: flex; flex-direction: column; height: 100%; }
 .bar { height: 46px; flex: none; display: flex; align-items: center; padding: 0 18px; gap: 10px; color: var(--text-secondary); font-size: 13px; }
 .bar b { color: var(--text-primary); font-weight: 600; }
@@ -95,7 +134,7 @@ body { background: var(--bg-sidebar); color: var(--text-primary); font: 14px/1.5
 .sender { display: flex; gap: 8px; align-items: center; font-weight: 650; margin-bottom: 6px; }
 .sender small { color: var(--text-tertiary); font-weight: 400; }
 .markdown { font-size: var(--prose-size); line-height: var(--line-height-prose); color: var(--text-primary); }
-.markdown code.inline { background: var(--bg-code-inline); color: var(--code-inline); padding: 1px 6px; border-radius: 5px; font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: .9em; }
+.markdown code.inline { background: var(--bg-code-inline); color: var(--code-inline); padding: 1px 6px; border-radius: var(--radius-xs); font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: .9em; }
 [data-streamdown='heading-2'] { font-size: 1.25em; font-weight: var(--weight-bold); margin: 6px 0 8px; }
 [data-streamdown='heading-3'] { font-size: 1.05em; font-weight: 650; margin: 14px 0 6px; }
 [data-streamdown='unordered-list'] { list-style: none; padding-left: 0; margin: 6px 0; }
@@ -106,22 +145,53 @@ body { background: var(--bg-sidebar); color: var(--text-primary); font: 14px/1.5
 table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 14px; }
 th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border-subtle); }
 [data-streamdown='table-header-cell'] { color: var(--text-secondary); font-weight: 600; }
-[data-kettu-slot='code-block'] { margin: 12px 0; border-radius: var(--code-block-radius); overflow: hidden; background: var(--bg-code-block); }
-[data-kettu-slot='code-block-header'] { height: 34px; display: flex; align-items: center; padding: 0 14px; color: var(--code-block-header-fg); background-color: var(--code-block-header-bg); font-size: 12.5px; }
+/* code blocks as Kettu draws them (.block-frame): no border, an inset ring from tokens, a
+   scrolling body with the native thin scrollbar */
+html { scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track); scrollbar-width: thin; }
+[data-kettu-slot='code-block'] { margin: 12px 0; border-radius: var(--code-block-radius); overflow: hidden; position: relative; background: var(--bg-code-block); box-shadow: inset 0 0 0 var(--code-block-border-width) var(--code-block-border); font-size: 12.5px; }
+[data-kettu-slot='code-block-header'] { height: var(--code-block-header-height); display: flex; align-items: center; padding: 0 8px 0 14px; color: var(--code-block-header-fg); background: var(--code-block-header-bg); font-size: 12.5px; }
+[data-streamdown='code-block-body'] { font: 12.5px/1.7 "JetBrains Mono", "Cascadia Code", Consolas, monospace; scrollbar-width: thin; padding: 2px 0 11px; overflow-x: auto; }
+.block-frame[data-compact] [data-streamdown='code-block-body'] { padding: 10px 0; }
+[data-streamdown='code-block-body'] pre { margin: 0; padding: 0; white-space: pre; font: inherit; color: var(--text-primary); }
+[data-streamdown='code-block-body'] code > .ln { display: block; padding: 0 14px; }
 pre { margin: 0; padding: 12px 16px; font: 13px/1.65 "JetBrains Mono", "Cascadia Code", Consolas, monospace; color: var(--text-primary); }
 .k { color: var(--syntax-keyword) } .f { color: var(--syntax-function) } .s { color: var(--syntax-string) } .n { color: var(--syntax-number) } .c { color: var(--syntax-comment); font-style: italic } .t { color: var(--syntax-type) }
 .diff { font: 13px/1.7 "JetBrains Mono", Consolas, monospace; }
 .diff div { padding: 0 16px; }
 .add { background: var(--diff-add); color: var(--success); } .del { background: var(--diff-del); color: var(--danger); }
-.tool { margin: 12px 0; border: 1px solid var(--border-default); border-radius: 10px; padding: 9px 14px; color: var(--text-secondary); background: var(--bg-surface); font-size: 13px; }
+.tool { margin: 12px 0; border: 1px solid var(--border-default); border-radius: var(--subagent-radius); padding: 9px 14px; color: var(--text-secondary); background: var(--bg-surface); font-size: 13px; }
 .ui-as-panel { position: relative; isolation: isolate; display: flex; flex-direction: column; margin: var(--frame-gap) var(--frame-gap) var(--frame-gap) 0; border-radius: 12px; overflow: hidden; background: var(--bg-sidebar); color: var(--text-secondary); }
 .ui-as-panel__head { height: 44px; flex: none; display: flex; align-items: center; justify-content: flex-end; padding: 0 14px; gap: 16px; color: var(--text-secondary); }
 .ui-as-panel__body { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 0 28px; text-align: center; }
 .panel-empty b { color: var(--text-primary); font-weight: 600; }
 .panel-empty p { margin: 0; font-size: 12.5px; color: var(--text-secondary); max-width: 230px; }
-.launcher { width: 260px; margin-top: 14px; padding: 6px; border-radius: 12px; background: var(--bg-surface); border: 1px solid var(--border-subtle); text-align: left; font-size: 13px; }
-.launcher div { display: flex; justify-content: space-between; padding: 7px 10px; color: var(--text-primary); }
-.launcher small { color: var(--text-tertiary); }
+/* the launcher as Kettu draws it: [data-surface-list] role=menu, rounded-xl bg-popover shadow-menu */
+[data-surface-list] { position: relative; isolation: isolate; width: 300px; margin-top: 16px; padding: 5px; border-radius: var(--radius-xl); background-color: var(--bg-raised); box-shadow: 0 0 0 .5px var(--border-default), 0 8px 24px -8px rgb(0 0 0 / 30%); text-align: left; font-size: 13px; }
+.kp-head { position: relative; height: 44px; flex: none; display: flex; align-items: center; justify-content: flex-end; padding: 0 14px; gap: 16px; color: var(--text-secondary); }
+.kp-head::after { content: ''; position: absolute; inset: auto 0 0; height: 1px; background: var(--border-subtle); }
+.kp-tbox { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; overflow: hidden; background: var(--terminal-background); }
+.kp-tscreen { flex: 1; min-height: 0; padding: 10px 8px 10px 14px; position: relative; }
+.kp-tscreen__xterm, .kp-tscreen .xterm { width: 100%; height: 100%; position: relative; }
+.xterm-screen { position: relative; }
+.xterm-scrollable-element { position: absolute; inset: 0; overflow: hidden; }
+.xterm-screen canvas { position: absolute; top: 0; left: 0; }
+.xterm-decoration-overview-ruler { position: absolute; top: 0; right: 0; z-index: 8; pointer-events: none; }
+.kp-files { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.kp-files-ws__stage { background: var(--bg-surface); flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.kp-rail { background: var(--bg-app); flex: none; padding: 8px 10px; font-size: 12.5px; color: var(--text-secondary); line-height: 1.9; }
+.kp-doc { background: var(--bg-surface); flex: 1; min-height: 0; position: relative; overflow: hidden; display: flex; }
+.cm-editor { display: flex; flex: 1; font: 12.5px/1.7 "JetBrains Mono", Consolas, monospace; }
+.cm-scroller { display: flex; flex: 1; }
+.cm-gutters { background: #f5f5f5; color: #999; padding: 0 8px; text-align: right; }
+html[data-theme="dark"] .cm-gutters { background: #333338; color: #ccc; }
+.cm-content { padding: 0 12px; color: var(--text-primary); white-space: pre; }
+.kc-rail { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 12px 14px; }
+.kc-empty { gap: 12px; flex-direction: column; margin: auto 0; padding: 0 4px 24px; display: flex; }
+.kc-empty__title { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+.kc-empty__lines { gap: 7px; font-size: 12.5px; color: var(--text-secondary); flex-direction: column; padding-left: 16px; line-height: 1.45; display: flex; margin: 0; }
+.kc-box { border-radius: 14px; background: var(--bg-surface); padding: 12px; color: var(--text-placeholder); font-size: 13px; }
+[data-surface-list] div { display: flex; justify-content: space-between; padding: 7px 10px; color: var(--text-primary); }
+[data-surface-list] small { color: var(--text-tertiary); }
 .panel b { color: var(--text-primary); }
 </style>
 <link rel="stylesheet" href="/theme.css">${s.css ? `<style>${s.css}</style>` : ""}
@@ -153,7 +223,7 @@ pre { margin: 0; padding: 12px 16px; font: 13px/1.65 "JetBrains Mono", "Cascadia
             <div class="ks-session-stage__body" data-thread-body="s1">
               <div class="ks-thread" data-kettu-region="thread">
                 <div class="kettu-theme-bg" data-theme-bg-region="thread" aria-hidden="true">
-                  <img class="kettu-theme-bg__media" src="/${bg}" alt="" style="opacity: 1; object-fit: contain; object-position: right bottom;">
+                  <img class="kettu-theme-bg__media" src="/${bg}" alt="" style="opacity: 1; object-fit: ${s.fit ?? (/scene/.test(bg) ? "cover" : "contain")}; object-position: right bottom;">
                 </div>
                 <div class="scroller"><div class="ks-thread__column">
                   <div class="msg-user"><div data-kettu-slot="message-user-bubble">帮我给 build.mjs 加一个对比度检查，低于 4.5:1 时让构建失败。</div></div>
@@ -164,11 +234,8 @@ pre { margin: 0; padding: 12px 16px; font: 13px/1.65 "JetBrains Mono", "Cascadia
                       <li data-streamdown="list-item">在 <code class="inline">build.mjs</code> 中按 WCAG 2 计算每组文字与背景的对比度。</li>
                       <li data-streamdown="list-item">低于 <code class="inline">4.5:1</code> 时输出配色名称和实测值，并中止构建。</li>
                     </ul>
-                    <div data-kettu-slot="code-block"><div data-kettu-slot="code-block-header">JavaScript</div>
-<pre>${syn("k", "function")} ${syn("f", "checkContrast")}(name, fg, bg) {
-  ${syn("k", "const")} ratio = ${syn("f", "contrastRatio")}(fg, bg); ${syn("c", "// WCAG 2")}
-  ${syn("k", "if")} (ratio &lt; ${syn("n", "4.5")}) ${syn("k", "throw new")} ${syn("t", "Error")}(${syn("s", "`${name} 对比度不足`")});
-}</pre></div>
+                    <div data-kettu-slot="code-block" class="block-frame"><div data-kettu-slot="code-block-header">JavaScript</div><div data-streamdown="code-block-body"><pre><code><span class="ln">${syn("k", "function")} ${syn("f", "checkContrast")}(name, fg, bg) {</span><span class="ln">  ${syn("k", "const")} ratio = ${syn("f", "contrastRatio")}(fg, bg); ${syn("c", "// WCAG 2")}</span><span class="ln">  ${syn("k", "if")} (ratio &lt; ${syn("n", "4.5")}) ${syn("k", "throw new")} ${syn("t", "Error")}(${syn("s", "`${name} 对比度不足`")});</span><span class="ln">}</span></code></pre></div></div>
+                    <div data-kettu-slot="code-block" class="block-frame" data-compact><div data-streamdown="code-block-body"><pre><code><span class="ln">codex-theme-v1:{"codeThemeId":"tokyo-night","theme":{"accent":"#B9A6EE","accentSource":"custom","contrast":62,"fonts":{"ui":null,"code":"JetBrains Mono"},"semanticColors":{"diffAdded":"#86DDB6"}}}</span></code></pre></div></div>
                     <table><thead><tr><th data-streamdown="table-header-cell">检查项</th><th data-streamdown="table-header-cell">对比度</th><th data-streamdown="table-header-cell">结果</th></tr></thead>
                     <tbody><tr><td>正文</td><td>11.74:1</td><td style="color:var(--success)">通过</td></tr><tr><td>次要文字</td><td>6.68:1</td><td style="color:var(--success)">通过</td></tr></tbody></table>
                     <blockquote data-streamdown="blockquote">立绘只在正文列之外显现，靠近文字的一侧渐隐。</blockquote>
@@ -190,7 +257,7 @@ pre { margin: 0; padding: 12px 16px; font: 13px/1.65 "JetBrains Mono", "Cascadia
       </div>
     </div>
   </div></div></div>${s.glide ? `<span class="kp-glide-wing-clip" style="--glide-w: ${s.glide}px"><span class="kp-glide-wing"></span></span>` : ""}</div>
-  ${s.panel ? `<div class="kp-resizer"></div><div data-panel style="flex: none; width: ${s.panelW ?? 360}px"><div class="min-w-0 rp-inner"><div class="kp-pane" data-kettu-region="side-panel" data-side-panel="s1" data-pane="surfaces"><header class="ui-as-panel__head">⤢ ◫</header><div class="ui-as-panel__body panel-empty"><b>在侧边面板里打开</b><p>会话旁边打开的东西都排在一排标签里，智能体打开的也在这里。</p><div class="launcher"><div>终端<small>T</small></div><div>网页<small>P</small></div><div>文件<small>F</small></div><div>Git<small>G</small></div><div>产物<small>A</small></div><div>侧聊<small>Ctrl+/</small></div></div></div></div></div></div>` : ""}
+  ${s.panel ? `<div class="kp-resizer"></div><div data-panel style="flex: none; width: ${s.panelW ?? 360}px"><div class="min-w-0 rp-inner"><div class="kp-pane" data-kettu-region="side-panel" data-side-panel="s1" data-pane="${s.pane ?? "surfaces"}"><header class="kp-head">⤢ ◫</header>${paneBody(s)}</div></div></div>` : ""}
   </div>
   </main>
 </div>
@@ -221,7 +288,7 @@ try {
     await new Promise((resolve, reject) => {
       // run chrome asynchronously so the server keeps answering
       import("node:child_process").then(({ execFile }) =>
-        execFile(CHROME, ["--headless=new", "--disable-gpu", "--hide-scrollbars", "--disable-lcd-text", `--window-size=${s.w},${s.h}`, "--force-device-scale-factor=1", "--force-color-profile=srgb", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--virtual-time-budget=2500", `--user-data-dir=${profile}`, `--screenshot=${png}`, `http://127.0.0.1:${port}/__${s.name}.html`], (err) => (err ? reject(err) : resolve())),
+        execFile(CHROME, ["--headless=new", "--disable-gpu", "--disable-lcd-text", `--window-size=${s.w},${s.h}`, "--force-device-scale-factor=1", "--force-color-profile=srgb", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--disable-background-networking", "--virtual-time-budget=2500", `--user-data-dir=${profile}`, `--screenshot=${png}`, `http://127.0.0.1:${port}/__${s.name}.html`], (err) => (err ? reject(err) : resolve())),
       );
     });
     console.log("wrote", path.relative(ROOT, png));

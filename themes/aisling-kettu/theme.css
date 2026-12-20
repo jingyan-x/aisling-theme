@@ -1,25 +1,18 @@
 /* 爱丝琳 · Aisling — Kettu Themes v2 stylesheet
  * Private use only. Artwork © Bluepoch.
  *
- * light = 白昼: parchment, the teal witch hat, gold ribbon; the default outfit stands at the right
- *         inside a gold orrery.
- * dark  = 夜:   midnight indigo; the night outfit, lit by a cold rim light, a black sun behind her head.
+ * 白昼 (light): parchment, the teal witch hat and gold ribbon; the default outfit inside a gold orrery.
+ * 夜 (dark):    midnight indigo; the night outfit in a cold rim light before a soft eclipse, or the
+ *               回眸 scene (the "night artwork" option).
  *
- * Layout: on wide panes the reading column steps left so she gets a stage of her own; on narrow
- * panes (or with the side panel open) she steps back behind the text; on very narrow panes she
- * leaves. The colour tokens stay opaque so dialogs, menus and sticky bars stay solid.
+ * She stands on the window's right edge, her left side fading under the reading column. The side
+ * panel has the 梦境 poster as its own ground and simply covers her when it opens. The colour tokens
+ * stay opaque, so dialogs, menus and sticky bars stay solid.
  */
 
-/* ================================================================== motion */
+/* ================================================================== the session card */
 
-@keyframes ais-breathe { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3px; } }
-@keyframes ais-twinkle {
-  0%, 100% { scale: 1; rotate: 0deg; opacity: 1; }
-  45% { scale: 0.7; rotate: 45deg; opacity: 0.6; }
-}
-
-/* ================================================================== the main card: ambient light */
-
+/* ambient light, under everything in the card */
 [data-kettu-region='sheet'] {
   isolation: isolate;
 }
@@ -31,7 +24,7 @@
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  /* 白昼: a breath of hat-teal and ribbon-gold on the stage side, the reading side stays paper */
+  /* 白昼: a breath of hat-teal and ribbon-gold on her side, the reading side stays paper */
   background:
     radial-gradient(40% 46% at 86% 30%, rgb(206 221 214 / 58%), transparent 72%),
     radial-gradient(48% 60% at 100% 88%, rgb(229 213 182 / 58%), transparent 74%),
@@ -46,186 +39,343 @@ html[data-theme='dark'] [data-kettu-region='sheet']::after {
     radial-gradient(30% 34% at 2% 2%, rgb(80 70 140 / 18%), transparent 72%);
 }
 
-/* ================================================================== the stage */
+/* ================================================================== the stage
 
-/* Geometry, worked out in container units on the layer's own children so the picture and the
-   decor behind her agree:
-     --sw  the stage: the free room right of the (centred) reading column, plus ~240px she may
-           reach in under the column's right edge, softly faded
-     --bh  the picture box height;  --bw  the art's real width;  --ah  its real height */
-.kettu-theme-bg[data-theme-bg-region='thread'] {
-  container-type: size;
+   She is fixed to the window, not to the session: the picture is a background with
+   background-attachment: fixed, so it never moves when the session narrows or the side panel
+   comes and goes; the panel covers her. Her soft left and top edges are baked into the pictures.
+
+   Geometry, in window units only:
+     --ais-r / --ais-b  her right and bottom insets from the window's edges
+     --aw / --ah        the picture's size: from just under the top bar to the window's foot, at
+                        its own ratio, no wider than --ais-maxw
+     --fx / --fy        her face, from the window's right and top edges (for the decor)
+   Kept on the pane area, so everything that shows her (below) shares one set. */
+.kettu-pane-area {
   --ais-ratio: 0.66;
   --ais-hx: 0.56;
   --ais-hy: 0.19;
+  --ais-r: 26px;
+  --ais-b: 8px;
+  --ais-top: calc(var(--title-bar, 40px) + var(--top-bar, 52px));
+  --ais-maxw: 36vw;
+  --aw: min(calc((100vh - var(--ais-top) - var(--ais-b)) * var(--ais-ratio)), var(--ais-maxw));
+  --ah: calc(var(--aw) / var(--ais-ratio));
+  --fx: calc(var(--ais-r) + var(--aw) * (1 - var(--ais-hx)));
+  --fy: calc(100vh - var(--ais-b) - var(--ah) + var(--ah) * var(--ais-hy));
 }
 
-html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] {
+html[data-theme='dark'] .kettu-pane-area {
   --ais-ratio: 0.584;
   --ais-hx: 0.53;
-  --ais-hy: 0.19;
 }
 
-.kettu-theme-bg[data-theme-bg-region='thread']:has(> img.kettu-theme-bg__media[src*='scene-night']) {
+/* 夜 · 回眸: the option sets this picture with fit: cover, which is how it is told apart (Kettu may
+   hand the <img> a data: URL instead of the file's name) */
+.kettu-pane-area:has(.kettu-theme-bg__media[style*='object-fit: cover']) {
   --ais-ratio: 0.864;
+  --ais-r: 8px;
+  --ais-maxw: 50vw;
 }
 
-.kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-theme-bg__media,
-.kettu-theme-bg[data-theme-bg-region='thread']::before {
-  --sw: clamp(320px, calc((100cqw - var(--thread-column, 760px)) / 2 + 240px), 820px);
-  --bh: calc(100cqh - 28px);
-  --bw: min(var(--sw), calc(var(--bh) * var(--ais-ratio)));
-  --ah: calc(var(--bw) / var(--ais-ratio));
-}
-
-/* the stage spans the thread and the composer row, so she stands from the top bar to the
-   window's foot: the thread's background layer is pinned to the session stage (which becomes
-   its containing block) instead of the thread alone; the composer stays above her */
-:is(.ks-session-stage__main, div:has(> [data-thread-body])):has(.kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-theme-bg__media) {
+/* the stage spans the thread and the composer row: the thread's background layer is pinned to the
+   session stage (made its containing block) instead of the thread alone; the composer stays above */
+.ks-session-stage__main:has(.kettu-theme-bg__media) {
   contain: layout;
 }
 
-:is(.ks-session-stage__main, div:has(> [data-thread-body])) .kettu-theme-bg[data-theme-bg-region='thread'] {
+.ks-session-stage__main .kettu-theme-bg[data-theme-bg-region='thread'] {
   position: fixed;
   inset: 0;
   border-radius: 0;
 }
 
-:is(.ks-session-stage__main, div:has(> [data-thread-body])):has(.kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-theme-bg__media) > .ks-composer-gutter {
+.ks-session-stage__main:has(.kettu-theme-bg__media) > .ks-composer-gutter {
   position: relative;
   z-index: 1;
 }
 
-/* the picture: the box hugs the art (its own aspect ratio), its left side fades softly */
+/* Kettu's scroll-fade strips are painted in the flat card colour; over her they read as a pale bar */
+[data-kettu-region='thread']:has(.kettu-theme-bg__media) {
+  --scroll-fade-bg: transparent;
+}
+
+/* ------------------------------------------------------------------ the picture
+
+   She is painted, fixed to the window, by everything that can stand between her and the eye:
+     the session's own <img> (Kettu's background layer)
+     .kp-glide-wing-clip   while the panel slides in, Kettu stretches the card out under it
+     .kp-resizer           the gap between the session and the panel
+     the panel's slot      Kettu may make room first and fade the panel in after
+   so she stays whole and still through every way the panel opens and closes. */
+.kettu-pane-area:has(.kettu-theme-bg__media) :is(.kettu-theme-bg__media, .kp-glide-wing-clip),
+.kettu-pane-area:has(.kettu-theme-bg__media) > :is(.kp-resizer, [data-panel]:not(#content)) {
+  background: url('assets/standee-day.webp') right var(--ais-r) top calc(100vh - var(--ais-b) - var(--ah)) / var(--aw) var(--ah) no-repeat fixed;
+}
+
+html[data-theme='dark'] .kettu-pane-area:has(.kettu-theme-bg__media) :is(.kettu-theme-bg__media, .kp-glide-wing-clip),
+html[data-theme='dark'] .kettu-pane-area:has(.kettu-theme-bg__media) > :is(.kp-resizer, [data-panel]:not(#content)) {
+  background-image: url('assets/standee-night.webp');
+}
+
+html[data-theme='dark'] .kettu-pane-area:has(.kettu-theme-bg__media[style*='object-fit: cover']) :is(.kettu-theme-bg__media, .kp-glide-wing-clip),
+html[data-theme='dark'] .kettu-pane-area:has(.kettu-theme-bg__media[style*='object-fit: cover']) > :is(.kp-resizer, [data-panel]:not(#content)) {
+  background-image: url('assets/scene-night.webp');
+}
+
+/* the session's <img> fills the stage and moves its own picture out of view; Kettu's opacity (the
+   portrait option) still applies, being set on the <img> */
 .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-theme-bg__media {
-  inset: auto 18px 0 auto;
-  width: auto;
-  max-width: var(--sw);
-  height: var(--bh);
-  object-position: right bottom;
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, rgb(0 0 0 / 25%) 9%, rgb(0 0 0 / 70%) 20%, #000 31%),
-    linear-gradient(to bottom, transparent 0%, #000 6%, #000 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent 0%, rgb(0 0 0 / 25%) 9%, rgb(0 0 0 / 70%) 20%, #000 31%),
-    linear-gradient(to bottom, transparent 0%, #000 6%, #000 100%);
-  mask-composite: intersect;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-position: -400vw 0 !important;
 }
 
 /* 夜: the black coat would sink into the night, so a cold rim light and a little lift */
-html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > img.kettu-theme-bg__media[src*='standee'] {
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-theme-bg__media {
   filter:
     brightness(1.08) saturate(1.06)
     drop-shadow(0 0 1.2px rgb(186 244 255 / 85%))
     drop-shadow(0 0 12px rgb(100 170 250 / 42%));
 }
 
-/* 夜 · 回眸: the scene is a painting with its own sky and its own eclipse: a wider box, soft
-   edges on every side */
-.kettu-theme-bg[data-theme-bg-region='thread'] > img.kettu-theme-bg__media[src*='scene-night'] {
-  inset: auto 0 0 auto;
-  max-width: calc(var(--sw) + 170px);
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-theme-bg__media[style*='object-fit: cover'] {
   filter: brightness(1.06) saturate(1.05);
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, rgb(0 0 0 / 35%) 12%, rgb(0 0 0 / 85%) 28%, #000 40%, #000 94%, rgb(0 0 0 / 65%) 100%),
-    linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 55%) 12%, #000 24%, #000 94%, rgb(0 0 0 / 70%) 100%);
-  mask-image:
-    linear-gradient(to right, transparent 0%, rgb(0 0 0 / 35%) 12%, rgb(0 0 0 / 85%) 28%, #000 40%, #000 94%, rgb(0 0 0 / 65%) 100%),
-    linear-gradient(to bottom, transparent 0%, rgb(0 0 0 / 55%) 12%, #000 24%, #000 94%, rgb(0 0 0 / 70%) 100%);
 }
 
-/* behind her head: a gold orrery and a soft light (白昼), a soft eclipse (夜).
-   The box is centred on her face, from the same sizes the picture uses */
-.kettu-theme-bg[data-theme-bg-region='thread']:has(> img.kettu-theme-bg__media[src*='standee'])::before {
-  --d: calc(var(--bw) * 1.22);
+/* outside the card she stands on the card's own ground */
+.kettu-pane-area:has(.kettu-theme-bg__media) .kp-glide-wing-clip,
+.kettu-pane-area:has(.kettu-theme-bg__media) > :is(.kp-resizer, [data-panel]:not(#content)) {
+  background-color: var(--bg-app);
+}
+
+/* the stretched card itself goes clear; its clip box, which does not move, shows her */
+.kettu-pane-area:has(.kettu-theme-bg__media) .kp-glide-wing {
+  background: transparent;
+}
+
+/* the clip box starts a corner's width inside the card, over its edge and scrollbar: that part is
+   left alone. Its ends, and the gap's, fade over a corner's length, where the cards round away */
+.kettu-pane-area:has(.kettu-theme-bg__media) .kp-glide-wing-clip {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent var(--radius-card), #000 var(--radius-card)),
+    linear-gradient(transparent, #000 var(--radius-card), #000 calc(100% - var(--radius-card)), transparent);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent var(--radius-card), #000 var(--radius-card)),
+    linear-gradient(transparent, #000 var(--radius-card), #000 calc(100% - var(--radius-card)), transparent);
+  mask-composite: intersect;
+}
+
+.kettu-pane-area:has(.kettu-theme-bg__media) > .kp-resizer {
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--radius-card), #000 calc(100% - var(--radius-card)), transparent);
+  mask-image: linear-gradient(transparent, #000 var(--radius-card), #000 calc(100% - var(--radius-card)), transparent);
+}
+
+.kettu-pane-area:has(.kettu-theme-bg__media) > [data-panel]:not(#content) {
+  border-radius: var(--radius-card);
+}
+
+/* ------------------------------------------------------------------ behind her head
+
+   a gold orrery and a soft light (白昼), a soft eclipse (夜), centred on her face and fixed to the
+   window like her; the orrery fades on its reading side in its own drawing */
+.kettu-theme-bg[data-theme-bg-region='thread']:has(> .kettu-theme-bg__media:not([style*='object-fit: cover']))::before {
+  --d: calc(var(--aw) * 1.22);
+  --g: calc(var(--d) * 0.62);
   content: '';
   position: absolute;
-  width: var(--d);
-  height: var(--d);
-  right: calc(18px + var(--bw) * (1 - var(--ais-hx)) - var(--d) / 2);
-  top: calc(28px + var(--bh) - var(--ah) + var(--ah) * var(--ais-hy) - var(--d) / 2);
+  inset: 0;
   pointer-events: none;
   background:
-    url('assets/decor/rings-day.svg') center / contain no-repeat,
-    radial-gradient(closest-side, rgb(255 253 246 / 90%), rgb(220 234 230 / 55%) 45%, transparent 100%) center / 62% 62% no-repeat;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 60%) 24%, #000 42%);
-  mask-image: linear-gradient(to right, transparent 0%, rgb(0 0 0 / 60%) 24%, #000 42%);
+    url('assets/decor/rings-day.svg') right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2) / var(--d) var(--d) no-repeat fixed,
+    radial-gradient(closest-side, rgb(255 253 246 / 90%), rgb(220 234 230 / 55%) 45%, transparent 100%) right calc(var(--fx) - var(--g) / 2) top calc(var(--fy) - var(--g) / 2) / var(--g) var(--g) no-repeat fixed;
 }
 
-html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread']:has(> img.kettu-theme-bg__media[src*='standee'])::before {
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread']:has(> .kettu-theme-bg__media:not([style*='object-fit: cover']))::before {
+  --e: calc(var(--d) * 0.74);
   background:
-    url('assets/decor/rings-night.svg') center / contain no-repeat,
-    url('assets/decor/eclipse-night.svg') center / 74% 74% no-repeat,
-    radial-gradient(closest-side, rgb(140 120 210 / 32%), transparent 100%) center / 100% 100% no-repeat;
+    url('assets/decor/rings-night.svg') right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2) / var(--d) var(--d) no-repeat fixed,
+    url('assets/decor/eclipse-night.svg') right calc(var(--fx) - var(--e) / 2) top calc(var(--fy) - var(--e) / 2) / var(--e) var(--e) no-repeat fixed,
+    radial-gradient(closest-side, rgb(140 120 210 / 32%), transparent 100%) right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2) / var(--d) var(--d) no-repeat fixed;
 }
 
-/* Kettu's scroll-fade strips are painted in the flat card colour; over the stage they read as a
-   pale bar across her, so they go clear */
-[data-kettu-region='thread']:has(.kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-theme-bg__media) {
-  --scroll-fade-bg: transparent;
-}
+/* ------------------------------------------------------------------ small windows
 
-/* a narrow main card (a small window, or a side panel taking the room): the text gets all of it,
-   only the light stays */
-@container ui-as-main (width < 1040px) {
-  .kettu-theme-bg[data-theme-bg-region='thread'] {
+   the text gets all of it. Measured on the window, not the session, so opening the side panel
+   never sends her away */
+@media (max-width: 1320px) {
+  .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-theme-bg__media,
+  .kettu-theme-bg[data-theme-bg-region='thread']::before {
     display: none;
   }
-  [data-kettu-region='sheet']::after {
-    opacity: 0.7;
+
+  .kettu-pane-area :is(.kp-glide-wing-clip, .kp-resizer, [data-panel]) {
+    background-image: none !important;
   }
 }
 
-/* ================================================================== 夜 · side panel open
+/* ================================================================== the side panel
 
-   When the side panel (the pane beside the session: its launcher, terminals, pages, files…; Kettu renders it only
-   while open, as [data-kettu-region=side-panel] inside a resizable panel's inner wrapper) is
-   open at night, the whole 回眸 scene, uncropped, hangs on the window's right edge across the
-   main card and the panel. It is the pane area's own background, so it lies under both cards:
-   the main card fades from solid on the left to almost clear on the right, and the panel clears
-   while it shows its launcher (terminals, pages and files keep their solid ground).
-   Placement: the picture is 1.294:1 at 86% of the height and she stands 43% from its left, so
-   with its right edge 63.4vh - 28vw past the window's she stands about 72% across. */
-html[data-theme='dark'] .kettu-pane-area:has([data-kettu-region='side-panel']) {
-  background-image: url('assets/scene-full.webp');
-  background-repeat: no-repeat;
-  background-size: auto 86%;
-  background-position: right calc(28vw - 63.4vh) bottom 0;
+   The panel beside the session (its launcher, terminals, pages, files…) has the 梦境 poster as its
+   own ground (logo and credit left as they are), on its ::after, so it comes and goes with the
+   panel. 夜 lays a night veil over it, quiet at the head and the foot; 白昼 is a soft print on
+   the parchment. Framing: the poster is 9:16 and covers the panel; her face is 60% across and 29%
+   down, so 60% 30% keeps it in view whether the panel crops the sides or the head and foot. */
+[data-kettu-region='side-panel'] {
+  isolation: isolate;
+  --ais-glass: rgb(255 253 248 / 34%);
+  --ais-glass-filter: blur(10px) saturate(1.05) brightness(1.1);
+  --ais-glass-shadow: 0 0 2px rgb(246 241 231 / 90%), 0 0 5px rgb(246 241 231 / 70%);
+  --ais-halo:
+    0 0 1px rgb(246 241 231 / 100%),
+    0 0 3px rgb(246 241 231 / 95%),
+    0 0 8px rgb(246 241 231 / 90%),
+    0 0 18px rgb(246 241 231 / 80%);
 }
 
-/* the thread's own portrait steps aside: the scene is the art now */
-html[data-theme='dark'] .kettu-pane-area:has([data-kettu-region='side-panel']) .kettu-theme-bg[data-theme-bg-region='thread'] {
-  display: none;
+html[data-theme='dark'] [data-kettu-region='side-panel'] {
+  --ais-glass: rgb(29 29 54 / 26%);
+  --ais-glass-filter: blur(10px) saturate(1.15) brightness(0.78);
+  --ais-glass-shadow: 0 0 2px rgb(8 8 20 / 85%), 0 1px 4px rgb(8 8 20 / 60%);
+  --ais-halo:
+    0 0 1px rgb(8 8 20 / 100%),
+    0 1px 3px rgb(8 8 20 / 95%),
+    0 0 8px rgb(8 8 20 / 90%),
+    0 0 18px rgb(8 8 20 / 80%);
 }
 
-html[data-theme='dark'] .kettu-pane-area:has([data-kettu-region='side-panel']) > #content [data-kettu-region='sheet'] {
-  background: linear-gradient(90deg,
-    var(--bg-app) 0%,
-    var(--bg-app) 40%,
-    rgb(21 21 42 / 82%) 56%,
-    rgb(21 21 42 / 50%) 74%,
-    rgb(21 21 42 / 16%) 100%);
+[data-kettu-region='side-panel']::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(rgb(246 241 231 / 85%), rgb(246 241 231 / 30%) 12%, transparent 30%, transparent 78%, rgb(246 241 231 / 55%)),
+    url('assets/poster-dream.webp') 60% 30% / cover no-repeat;
+  filter: brightness(1.08) saturate(0.92) contrast(0.94);
+  opacity: 0.55;
 }
 
-html[data-theme='dark'] .kettu-pane-area:has([data-kettu-region='side-panel']) > #content [data-kettu-region='sheet']::after {
-  background: none;
+html[data-theme='dark'] [data-kettu-region='side-panel']::after {
+  background:
+    linear-gradient(rgb(21 21 42 / 88%), rgb(21 21 42 / 40%) 12%, rgb(21 21 42 / 18%) 40%, rgb(21 21 42 / 22%) 70%, rgb(21 21 42 / 60%)),
+    url('assets/poster-dream.webp') 60% 30% / cover no-repeat;
+  filter: none;
+  opacity: 1;
 }
 
-/* the panel clears while it shows its launcher; so does the "wing" Kettu slides in while the
-   panel opens or closes, which otherwise paints a solid bar across the scene */
-html[data-theme='dark'] [data-kettu-region='side-panel'][data-pane='surfaces'],
-html[data-theme='dark'] .kp-glide-wing {
-  background: linear-gradient(to bottom,
-    rgb(21 21 42 / 86%) 0%,
-    rgb(21 21 42 / 38%) 14%,
-    rgb(21 21 42 / 20%) 58%,
-    rgb(21 21 42 / 45%) 100%);
+/* words straight on the poster (the empty panel, the side chat) get a halo close round every
+   stroke; the side chat's cards keep their own ground and need none */
+[data-kettu-region='side-panel'] :is(.kp-body, .kc-rail) {
+  text-shadow: var(--ais-halo);
+}
+
+[data-kettu-region='side-panel'] .kc-rail :is(.kc-box, .kc-q, .kc-pick, .kc-queue, .kc-fail) {
+  text-shadow: none;
+}
+
+/* ------------------------------------------------------------------ frosted glass
+
+   the launcher and the ground of every view in the panel; the glass dims what is behind it a
+   little, so words stay clear over the bright parts of the poster */
+[data-kettu-region='side-panel'] :is([data-surface-list], .kp-rail, .kp-files-ws__stage, .kp-doc, .kp-view) {
+  background: var(--ais-glass);
+  -webkit-backdrop-filter: var(--ais-glass-filter);
+  backdrop-filter: var(--ais-glass-filter);
+  text-shadow: var(--ais-glass-shadow);
+}
+
+/* one pane of glass is enough: views nested in another glass ground let it through */
+[data-kettu-region='side-panel'] :is(.kp-files-ws__stage, .kp-rail) :is(.kp-doc, .kp-rail) {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* CodeMirror's themes are injected with selectors of their own, so the editor is cleared firmly */
+[data-kettu-region='side-panel'] :is(.cm-editor, .cm-scroller, .cm-gutters) {
+  background: transparent !important;
+}
+
+/* Git, changes, artifacts and requests are built of many parts that each lay the card's grounds:
+   in those panes the grounds themselves go clear or faint, and the content under the tab bar is
+   the glass */
+[data-kettu-region='side-panel']:is([data-pane='git'], [data-pane='diff'], [data-pane='artifacts'], [data-pane='requests']) {
+  --bg-app: transparent;
+  --bg-code-block: transparent;
+  --bg-surface: rgb(255 255 255 / 22%);
+}
+
+html[data-theme='dark'] [data-kettu-region='side-panel']:is([data-pane='git'], [data-pane='diff'], [data-pane='artifacts'], [data-pane='requests']) {
+  --bg-surface: rgb(255 255 255 / 5%);
+}
+
+[data-kettu-region='side-panel']:is([data-pane='git'], [data-pane='diff'], [data-pane='artifacts'], [data-pane='requests']) > :not(:first-child) {
+  background-color: var(--ais-glass);
+  -webkit-backdrop-filter: var(--ais-glass-filter);
+  backdrop-filter: var(--ais-glass-filter);
+  text-shadow: var(--ais-glass-shadow);
+}
+
+/* ------------------------------------------------------------------ terminals
+
+   xterm paints an opaque canvas (Kettu leaves its transparency off), so the terminal's ground is
+   pure black (夜) / white (白昼) in the palette and the canvas is blended over its box (screen /
+   multiply): that ground drops out, the text stays, and the box's own ground shows. In the
+   session the box keeps the code-block ground; in the panel it is glass. */
+.kp-tbox {
+  background: var(--bg-code-block);
+}
+
+.kp-tbox .xterm-screen {
+  mix-blend-mode: multiply;
+}
+
+html[data-theme='dark'] .kp-tbox .xterm-screen {
+  mix-blend-mode: screen;
+}
+
+/* xterm also paints the ground inline on its scrollable element, under the canvas */
+.kp-tbox .xterm .xterm-scrollable-element {
+  background-color: transparent !important;
+}
+
+/* in the panel the glass is the box's ::before: a backdrop filter (or a fade) on the box itself
+   would seal it off, and the canvas would blend with the glass alone, not the poster behind */
+[data-kettu-region='side-panel'] .kp-tbox {
+  background: transparent;
+}
+
+[data-kettu-region='side-panel'] .kp-tbox::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--ais-glass);
+  -webkit-backdrop-filter: var(--ais-glass-filter);
+  backdrop-filter: var(--ais-glass-filter);
+}
+
+/* so an unfocused split terminal dims its screen, not its box (html: to outrank Kettu's rule) */
+html .kp-tview[data-split]:not([data-focused]) .kp-tbox {
+  opacity: 1;
+}
+
+html .kp-tview[data-split]:not([data-focused]) .kp-tbox .xterm-screen {
+  opacity: 0.72;
+}
+
+/* xterm outlines its overview ruler in white when given no colour; the 1px line is clipped */
+.xterm .xterm-decoration-overview-ruler {
+  clip-path: inset(0 0 0 1px);
 }
 
 /* ================================================================== sidebar */
 
-/* Keep the signature and orbits in proportion as the sidebar narrows. */
+/* the signature and its orbits, in proportion as the sidebar narrows */
 [data-kettu-region='sidebar']::after {
   content: '';
   position: absolute;
@@ -345,7 +495,7 @@ html[data-theme='dark'] .markdown [data-streamdown='heading-2']::before {
   position: relative;
   box-shadow: none;
   padding: 8px 14px 8px 17px;
-  border-radius: 0 10px 10px 0;
+  border-radius: 0 6px 6px 0;
   background: linear-gradient(90deg, color-mix(in srgb, var(--primary-from) 8%, transparent), transparent 88%);
 }
 
@@ -356,24 +506,26 @@ html[data-theme='dark'] .markdown [data-streamdown='heading-2']::before {
   bottom: 0;
   left: 0;
   width: 3px;
-  border-radius: 3px;
+  border-radius: 2px;
   background: linear-gradient(var(--attention), var(--primary-from));
 }
 
 /* a rule is a thread of gold with a star in the middle */
 .markdown [data-streamdown='horizontal-rule'] {
+  --ais-thread: color-mix(in srgb, var(--attention) 70%, transparent);
   height: 16px;
   border: 0;
   background:
     url('assets/decor/sparkle-day.svg') center / 12px 12px no-repeat,
-    linear-gradient(90deg, transparent, color-mix(in srgb, var(--attention) 70%, transparent) 30%, color-mix(in srgb, var(--attention) 70%, transparent) 46%, transparent 47%, transparent 53%, color-mix(in srgb, var(--attention) 70%, transparent) 54%, color-mix(in srgb, var(--attention) 70%, transparent) 70%, transparent) center / 100% 1px no-repeat;
+    linear-gradient(90deg, transparent, var(--ais-thread) 30% 46%, transparent 47% 53%, var(--ais-thread) 54% 70%, transparent) center / 100% 1px no-repeat;
   opacity: 0.75;
 }
 
 html[data-theme='dark'] .markdown [data-streamdown='horizontal-rule'] {
-  background:
-    url('assets/decor/sparkle-night.svg') center / 12px 12px no-repeat,
-    linear-gradient(90deg, transparent, color-mix(in srgb, var(--attention) 60%, transparent) 30%, color-mix(in srgb, var(--attention) 60%, transparent) 46%, transparent 47%, transparent 53%, color-mix(in srgb, var(--attention) 60%, transparent) 54%, color-mix(in srgb, var(--attention) 60%, transparent) 70%, transparent) center / 100% 1px no-repeat;
+  --ais-thread: color-mix(in srgb, var(--attention) 60%, transparent);
+  background-image:
+    url('assets/decor/sparkle-night.svg'),
+    linear-gradient(90deg, transparent, var(--ais-thread) 30% 46%, transparent 47% 53%, var(--ais-thread) 54% 70%, transparent);
 }
 
 .markdown [data-streamdown='table-header-cell'] {
@@ -382,8 +534,11 @@ html[data-theme='dark'] .markdown [data-streamdown='horizontal-rule'] {
 
 /* ================================================================== code and cards */
 
-[data-kettu-slot='code-block'] {
-  border: 1px solid var(--code-block-border);
+/* the frame is Kettu's own inset ring; the code's scrollbar is a faint thumb on a clear track, a
+   little above the frame's foot so it does not run along the edge */
+[data-kettu-slot='code-block'] [data-streamdown='code-block-body'] {
+  scrollbar-color: color-mix(in srgb, var(--scrollbar-thumb) 72%, transparent) transparent;
+  margin-bottom: 3px;
 }
 
 [data-kettu-slot='code-block-header'] {
@@ -400,18 +555,26 @@ html[data-theme='dark'] .markdown [data-streamdown='horizontal-rule'] {
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-from) 12%, transparent);
 }
 
-[data-kettu-slot='tooltip'] { border-radius: 8px; }
-[data-kettu-slot='toast'] { border-radius: 14px; }
+[data-kettu-slot='tooltip'] {
+  border-radius: 6px;
+}
+
+[data-kettu-slot='toast'] {
+  border-radius: 10px;
+}
 
 /* ================================================================== motion (stops for reduced motion) */
 
+@keyframes ais-twinkle {
+  0%, 100% { scale: 1; rotate: 0deg; opacity: 1; }
+  45% { scale: 0.7; rotate: 45deg; opacity: 0.6; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-reduce-motion='always']) .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-theme-bg__media {
-    animation: ais-breathe 12s ease-in-out infinite;
-  }
   :root:not([data-reduce-motion='always']) .markdown [data-streamdown='heading-2']::before {
     animation: ais-twinkle 4.2s ease-in-out infinite;
   }
+
   :root:not([data-reduce-motion='always']) [data-kettu-slot='composer-send']:hover:not(:disabled) {
     transform: translateY(-1px) scale(1.05);
     filter: saturate(1.1) brightness(1.05);

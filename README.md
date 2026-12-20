@@ -2,9 +2,9 @@
 
 # 爱丝琳 · Aisling for Kettu
 
-《重返未来：1999》爱丝琳的日夜双主题。白昼用羊皮纸底和青蓝色，夜间用午夜靛紫、淡紫和暖金色。侧栏保留手写签名与星轨。
+《重返未来：1999》爱丝琳的日夜双主题。白昼用羊皮纸底和青蓝色，夜间用午夜靛紫、淡紫和暖金色。立绘固定在窗口右侧，侧边面板以梦境海报为底、内容为半透明磨砂玻璃，展开时直接盖住立绘。侧栏保留手写签名与星轨。
 
-**[下载 Kettu 版 0.1.5](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.5-kettu/aisling-0.1.5-kettu.zip)**　·　[Codex 版](https://github.com/jingyan-x/aisling-theme/tree/codex)　·　[全部版本](https://github.com/jingyan-x/aisling-theme/releases)
+**[下载 Kettu 版 0.1.6](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.6-kettu/aisling-0.1.6-kettu.zip)**　·　[Codex 版](https://github.com/jingyan-x/aisling-theme/tree/codex)　·　[全部版本](https://github.com/jingyan-x/aisling-theme/releases)
 
 <br clear="right">
 
@@ -12,18 +12,18 @@
 
 ## 安装
 
-在 Kettu 的「安装主题 → 从文件安装」中选中 `aisling-0.1.5-kettu.zip`，无需解压。也可以从本地仓库导入 [themes/aisling-kettu](themes/aisling-kettu) 文件夹。
+在 Kettu 的「安装主题 → 从文件安装」中选中 `aisling-0.1.6-kettu.zip`，无需解压。也可以从本地仓库导入 [themes/aisling-kettu](themes/aisling-kettu) 文件夹。
 
 ## 版本
 
 | 平台 | 分支 | 版本标签 | 安装包 |
 | --- | --- | --- | --- |
-| Kettu | `main` | `v0.1.5-kettu` | [aisling-0.1.5-kettu.zip](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.5-kettu/aisling-0.1.5-kettu.zip) |
+| Kettu | `main` | `v0.1.6-kettu` | [aisling-0.1.6-kettu.zip](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.6-kettu/aisling-0.1.6-kettu.zip) |
 | Codex | [`codex`](https://github.com/jingyan-x/aisling-theme/tree/codex) | `v0.1.5-codex` | [aisling-0.1.5-codex.zip](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.5-codex/aisling-0.1.5-codex.zip) |
 
 ## 维护
 
-角色配色和素材配方在 [character.json](characters/aisling/character.json)，侧栏与立绘布局在 [theme.css](characters/aisling/theme.css)。发布目录保留处理好的图片和字体，原图由本地维护。
+角色配色和素材配方在 [character.json](characters/aisling/character.json)，侧栏、立绘与侧边面板在 [theme.css](characters/aisling/theme.css)。发布目录保留处理好的图片和字体，原图由本地维护。
 
 要从原图重新构建 Kettu 版，在新工作目录中按配方准备 `raw/`，然后运行 `npm ci` 和 `node build.mjs aisling`。输出在 `dist/aisling`。
 
