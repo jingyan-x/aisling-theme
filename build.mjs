@@ -1,7 +1,7 @@
 // Builds a Kettu Format 2 theme package from characters/<id>/.
 //   node build.mjs [id]          -> dist/<id>/
 //   node build.mjs <id> <variant> -> dist/<id>-<variant>/
-//     character.json variants.<variant> may set name, version, description, tokens,
+//     character.json variants.<variant> may set name, version, description, about, tokens,
 //     palette.light|dark (palette roles), colors.light|dark (final colour keys) and css (a file
 //     appended to theme.css). Give a variant a name with its own ASCII words: Kettu derives the
 //     installed theme's id from them, so it installs beside the main theme instead of over it.
@@ -19,11 +19,19 @@ const variantName = process.argv[3];
 const variant = variantName ? spec.variants?.[variantName] : null;
 if (variantName && !variant) throw new Error(`character.json has no variant "${variantName}"`);
 if (variant) {
-  for (const k of ["name", "version", "description"]) if (variant[k]) spec[k] = variant[k];
+  for (const k of ["name", "version", "description", "about"]) if (variant[k] !== undefined) spec[k] = variant[k];
   Object.assign(spec.tokens, variant.tokens ?? {});
   for (const m of ["light", "dark"]) Object.assign(spec.palette[m], variant.palette?.[m] ?? {});
 }
 const outName = variant ? `${id}-${variantName}` : id;
+// Kettu uses the first sentence as the listing summary and the whole text as the intro.
+// Its theme parser rejects CR/LF, so preserve paragraph breaks with Unicode line separators.
+const description = spec.about
+  ? `${spec.description}\n\n${spec.about}`.replace(/\r?\n/g, "\u2028")
+  : spec.description;
+if (spec.about && Array.from(spec.description).length > 50) throw new Error("Marketplace summary exceeds 50 characters");
+if (description?.length > 280) throw new Error("Theme description exceeds 280 characters");
+
 const out = path.join(ROOT, "dist", outName);
 const assets = path.join(out, "assets");
 
@@ -436,7 +444,7 @@ const theme = {
   author: spec.author,
   version: spec.version,
   license: spec.license,
-  description: spec.description,
+  description,
   ...(previewFile ? { preview: previewFile } : {}),
   fonts: spec.fonts ?? { ui: "system", prose: "system", heading: "system", code: "jetbrains-mono" },
   tokens: spec.tokens,
