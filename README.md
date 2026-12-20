@@ -2,9 +2,9 @@
 
 # 爱丝琳 · Aisling for Kettu
 
-《重返未来：1999》爱丝琳的日夜双主题。白昼用羊皮纸底和青蓝色，夜间用午夜靛紫、淡紫和暖金色。立绘固定在窗口右侧，侧边面板以梦境海报为底、内容为半透明磨砂玻璃，展开时直接盖住立绘。侧栏保留手写签名与星轨。
+《重返未来：1999》爱丝琳的日夜双主题。白昼用羊皮纸底和青蓝色，夜间用午夜靛紫、淡紫和暖金色。白昼的立绘和夜间默认的回眸场景都固定在窗口右侧（夜间也可以换成夜皮肤立绘）。侧边面板以梦境海报为底，内容为半透明磨砂玻璃；面板从右侧滑入，盖住立绘，对话栏随之平滑让位，两边用不透明的分隔条隔开。侧栏保留手写签名与星轨。
 
-**[下载 Kettu 版 0.1.6](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.6-kettu/aisling-0.1.6-kettu.zip)**　·　[Codex 版](https://github.com/jingyan-x/aisling-theme/tree/codex)　·　[全部版本](https://github.com/jingyan-x/aisling-theme/releases)
+**[下载 Kettu 版 0.1.7](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.7-kettu/aisling-0.1.7-kettu.zip)**　·　[Codex 版](https://github.com/jingyan-x/aisling-theme/tree/codex)　·　[全部版本](https://github.com/jingyan-x/aisling-theme/releases)
 
 <br clear="right">
 
@@ -12,13 +12,13 @@
 
 ## 安装
 
-在 Kettu 的「安装主题 → 从文件安装」中选中 `aisling-0.1.6-kettu.zip`，无需解压。也可以从本地仓库导入 [themes/aisling-kettu](themes/aisling-kettu) 文件夹。
+在 Kettu 的「安装主题 → 从文件安装」中选中 `aisling-0.1.7-kettu.zip`，无需解压。也可以从本地仓库导入 [themes/aisling-kettu](themes/aisling-kettu) 文件夹。
 
 ## 版本
 
 | 平台 | 分支 | 版本标签 | 安装包 |
 | --- | --- | --- | --- |
-| Kettu | `main` | `v0.1.6-kettu` | [aisling-0.1.6-kettu.zip](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.6-kettu/aisling-0.1.6-kettu.zip) |
+| Kettu | `main` | `v0.1.7-kettu` | [aisling-0.1.7-kettu.zip](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.7-kettu/aisling-0.1.7-kettu.zip) |
 | Codex | [`codex`](https://github.com/jingyan-x/aisling-theme/tree/codex) | `v0.1.5-codex` | [aisling-0.1.5-codex.zip](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.5-codex/aisling-0.1.5-codex.zip) |
 
 上表只列正式版，测试版在[全部版本](https://github.com/jingyan-x/aisling-theme/releases)里，标为 Pre-release。

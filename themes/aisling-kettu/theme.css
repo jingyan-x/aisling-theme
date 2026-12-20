@@ -2,8 +2,8 @@
  * Private use only. Artwork © Bluepoch.
  *
  * 白昼 (light): parchment, the teal witch hat and gold ribbon; the default outfit inside a gold orrery.
- * 夜 (dark):    midnight indigo; the night outfit in a cold rim light before a soft eclipse, or the
- *               回眸 scene (the "night artwork" option).
+ * 夜 (dark):    midnight indigo; the 回眸 scene, or (the "night artwork" option) the night outfit in
+ *               a cold rim light before a soft eclipse.
  *
  * She stands on the window's right edge, her left side fading under the reading column. The side
  * panel has the 梦境 poster as its own ground and simply covers her when it opens. The colour tokens
@@ -12,7 +12,10 @@
 
 /* ================================================================== the session card */
 
-/* ambient light, under everything in the card */
+/* ambient light, under everything in the card. The two lights on her side are fixed to the
+   window like she is (their sizes and places are then shares of the window), so the side panel
+   covers them rather than pushing them into the reading column; the breath in the far corner
+   stays with the card */
 [data-kettu-region='sheet'] {
   isolation: isolate;
 }
@@ -25,17 +28,18 @@
   border-radius: inherit;
   pointer-events: none;
   /* 白昼: a breath of hat-teal and ribbon-gold on her side, the reading side stays paper */
-  background:
-    radial-gradient(40% 46% at 86% 30%, rgb(206 221 214 / 58%), transparent 72%),
-    radial-gradient(48% 60% at 100% 88%, rgb(229 213 182 / 58%), transparent 74%),
+  background-image:
+    radial-gradient(33% 45% at 88% 30%, rgb(206 221 214 / 58%), transparent 72%),
+    radial-gradient(40% 59% at 99.5% 87%, rgb(229 213 182 / 58%), transparent 74%),
     radial-gradient(30% 30% at 2% 4%, rgb(221 236 240 / 42%), transparent 70%);
+  background-attachment: fixed, fixed, scroll;
 }
 
 /* 夜: violet light high behind her, a deep teal pool at her feet */
 html[data-theme='dark'] [data-kettu-region='sheet']::after {
-  background:
-    radial-gradient(38% 46% at 82% 30%, rgb(105 87 156 / 36%), transparent 74%),
-    radial-gradient(36% 42% at 96% 86%, rgb(36 72 112 / 44%), transparent 76%),
+  background-image:
+    radial-gradient(31% 45% at 85% 30%, rgb(105 87 156 / 36%), transparent 74%),
+    radial-gradient(30% 41% at 96% 85%, rgb(36 72 112 / 44%), transparent 76%),
     radial-gradient(30% 34% at 2% 2%, rgb(80 70 140 / 18%), transparent 72%);
 }
 
@@ -102,24 +106,21 @@ html[data-theme='dark'] .kettu-pane-area {
 
 /* ------------------------------------------------------------------ the picture
 
-   She is painted, fixed to the window, by everything that can stand between her and the eye:
-     the session's own <img> (Kettu's background layer)
-     .kp-glide-wing-clip   while the panel slides in, Kettu stretches the card out under it
-     .kp-resizer           the gap between the session and the panel
-     the panel's slot      Kettu may make room first and fade the panel in after
-   so she stays whole and still through every way the panel opens and closes. */
-.kettu-pane-area:has(.kettu-theme-bg__media) :is(.kettu-theme-bg__media, .kp-glide-wing-clip),
-.kettu-pane-area:has(.kettu-theme-bg__media) > :is(.kp-resizer, [data-panel]:not(#content)) {
+   She is painted, fixed to the window, by the session's own <img> (Kettu's background layer) and by
+   the panel's slot, which Kettu may lay out first and fade the panel into after: so she stays whole
+   and still however the panel opens and closes, and the panel simply covers her. */
+.kettu-pane-area:has(.kettu-theme-bg__media) .kettu-theme-bg__media,
+.kettu-pane-area:has(.kettu-theme-bg__media) > [data-panel]:not(#content) {
   background: url('assets/standee-day.webp') right var(--ais-r) top calc(100vh - var(--ais-b) - var(--ah)) / var(--aw) var(--ah) no-repeat fixed;
 }
 
-html[data-theme='dark'] .kettu-pane-area:has(.kettu-theme-bg__media) :is(.kettu-theme-bg__media, .kp-glide-wing-clip),
-html[data-theme='dark'] .kettu-pane-area:has(.kettu-theme-bg__media) > :is(.kp-resizer, [data-panel]:not(#content)) {
+html[data-theme='dark'] .kettu-pane-area:has(.kettu-theme-bg__media) .kettu-theme-bg__media,
+html[data-theme='dark'] .kettu-pane-area:has(.kettu-theme-bg__media) > [data-panel]:not(#content) {
   background-image: url('assets/standee-night.webp');
 }
 
-html[data-theme='dark'] .kettu-pane-area:has(.kettu-theme-bg__media[style*='object-fit: cover']) :is(.kettu-theme-bg__media, .kp-glide-wing-clip),
-html[data-theme='dark'] .kettu-pane-area:has(.kettu-theme-bg__media[style*='object-fit: cover']) > :is(.kp-resizer, [data-panel]:not(#content)) {
+html[data-theme='dark'] .kettu-pane-area:has(.kettu-theme-bg__media[style*='object-fit: cover']) .kettu-theme-bg__media,
+html[data-theme='dark'] .kettu-pane-area:has(.kettu-theme-bg__media[style*='object-fit: cover']) > [data-panel]:not(#content) {
   background-image: url('assets/scene-night.webp');
 }
 
@@ -144,37 +145,106 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-
   filter: brightness(1.06) saturate(1.05);
 }
 
-/* outside the card she stands on the card's own ground */
-.kettu-pane-area:has(.kettu-theme-bg__media) .kp-glide-wing-clip,
-.kettu-pane-area:has(.kettu-theme-bg__media) > :is(.kp-resizer, [data-panel]:not(#content)) {
+/* in the panel's slot she stands on the card's own ground */
+.kettu-pane-area:has(.kettu-theme-bg__media) > [data-panel]:not(#content) {
+  border-radius: var(--radius-card);
   background-color: var(--bg-app);
 }
 
-/* the stretched card itself goes clear; its clip box, which does not move, shows her */
-.kettu-pane-area:has(.kettu-theme-bg__media) .kp-glide-wing {
+/* ------------------------------------------------------------------ the session follows the panel
+
+   Kettu lays the session out at its new width at once and, for 420ms, marks the pane area with
+   data-glide. Opening, it either slides the panel in over a plain stand-in of the stretched card
+   (data-glide-ready=split) or simply fades the panel in where it lands (overlay); closing, it
+   slides the panel out and reveals the full-width session from under a clip. Either way the
+   reading column jumped. Instead the session's column follows the panel's edge, with the panel's
+   own timing, so the column, the composer and the scrollbar glide to their new place:
+     opening  the column starts as wide as the whole pane area (the area is a size container
+              while it opens) and narrows as the panel slides in; where Kettu only fades the
+              panel in, the panel slides in too
+     closing  the column widens under the clip's edge instead of being there already
+   The stand-in goes. The gap between the session and the panel is the desk, opaque, so the two
+   read apart; while the panel opens the session covers the gap's place, and the gap shows the
+   desk behind as the two part. */
+.kettu-pane-area .kp-glide-wing-clip {
+  display: none;
+}
+
+.kettu-pane-area > .kp-resizer {
+  background: var(--bg-desk, var(--bg-sidebar));
+}
+
+.kettu-pane-area[data-glide='open'] {
+  container-type: inline-size;
+}
+
+.kettu-pane-area[data-glide='open'] > .kp-resizer {
   background: transparent;
 }
 
-/* the clip box starts a corner's width inside the card, over its edge and scrollbar: that part is
-   left alone. Its ends, and the gap's, fade over a corner's length, where the cards round away */
-.kettu-pane-area:has(.kettu-theme-bg__media) .kp-glide-wing-clip {
-  -webkit-mask-image:
-    linear-gradient(to right, transparent var(--radius-card), #000 var(--radius-card)),
-    linear-gradient(transparent, #000 var(--radius-card), #000 calc(100% - var(--radius-card)), transparent);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent var(--radius-card), #000 var(--radius-card)),
-    linear-gradient(transparent, #000 var(--radius-card), #000 calc(100% - var(--radius-card)), transparent);
-  mask-composite: intersect;
+.kettu-pane-area[data-glide='open'] > #content {
+  position: relative;
+  z-index: 1;
 }
 
-.kettu-pane-area:has(.kettu-theme-bg__media) > .kp-resizer {
-  -webkit-mask-image: linear-gradient(transparent, #000 var(--radius-card), #000 calc(100% - var(--radius-card)), transparent);
-  mask-image: linear-gradient(transparent, #000 var(--radius-card), #000 calc(100% - var(--radius-card)), transparent);
+.kettu-pane-area[data-glide='open'] > #content .kp-main-col {
+  animation: ais-glide-open-col calc(0.42s * var(--motion-scale, 1)) var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
 }
 
-.kettu-pane-area:has(.kettu-theme-bg__media) > [data-panel]:not(#content) {
-  border-radius: var(--radius-card);
+.kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > [data-panel]:not(#content) {
+  position: relative;
+  z-index: 2;
+  animation: ais-glide-open-panel calc(0.42s * var(--motion-scale, 1)) both;
+}
+
+/* Kettu's own slide eases out hard (most of the way in the first tenth of a second) and the column
+   keeps pace with it; where the slide is ours, both take an even curve that reads as a slide */
+.kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > #content .kp-main-col,
+.kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > [data-panel]:not(#content) {
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* a moving box cannot hold a picture fixed to the window: while it slides it is plain card */
+.kettu-pane-area[data-glide] > [data-panel]:not(#content) {
+  background-image: none !important;
+}
+
+/* Kettu resets its glide measures on every element and lets only the pane area's children inherit
+   them, so the session's column takes them back */
+.kettu-pane-area > #content :is(div:has(> .kp-main-col), .kp-main-col) {
+  --kp-glide-w: inherit;
+  --kp-glide-from-x: inherit;
+}
+
+.kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .kp-main-col {
+  animation: ais-glide-close-col calc(0.42s * var(--motion-scale, 1)) var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+@keyframes ais-glide-open-col {
+  from { width: 100cqw; }
+  to { width: 100%; }
+}
+
+@keyframes ais-glide-open-panel {
+  from { transform: translateX(calc(100% + var(--sheet-gap, 8px))); }
+  to { transform: none; }
+}
+
+@keyframes ais-glide-close-col {
+  from { width: calc(100% - var(--kp-glide-w, 0px) - var(--sheet-gap) + var(--kp-glide-from-x, 0px)); }
+  to { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kettu-pane-area[data-glide] > #content .kp-main-col,
+  .kettu-pane-area[data-glide] > [data-panel]:not(#content) {
+    animation: none;
+  }
+}
+
+:root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > #content .kp-main-col,
+:root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > [data-panel]:not(#content) {
+  animation: none;
 }
 
 /* ------------------------------------------------------------------ behind her head
@@ -211,7 +281,7 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread']:has(> .ke
     display: none;
   }
 
-  .kettu-pane-area :is(.kp-glide-wing-clip, .kp-resizer, [data-panel]) {
+  .kettu-pane-area > [data-panel] {
     background-image: none !important;
   }
 }

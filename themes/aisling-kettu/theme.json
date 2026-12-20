@@ -2,7 +2,7 @@
   "kettuTheme": 2,
   "name": "爱丝琳 · Aisling",
   "author": "私人主题（素材 © Bluepoch）",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "license": "Private use only; artwork © Bluepoch; fonts OFL-1.1",
   "description": "《重返未来：1999》爱丝琳。白昼是羊皮纸与青蓝巫师帽，夜是午夜靛紫与日蚀；默认皮肤与夜皮肤分立日夜两侧。仅供私人使用。",
   "preview": "assets/preview.png",
@@ -121,30 +121,30 @@
         "en": "Night artwork"
       },
       "description": {
-        "zh-CN": "深色模式下右侧显示夜皮肤立绘，或回眸的场景插画。",
-        "en": "In dark mode, show the night outfit portrait or the over-the-shoulder scene."
+        "zh-CN": "深色模式下右侧显示回眸的场景插画，或夜皮肤立绘。",
+        "en": "In dark mode, show the over-the-shoulder scene or the night outfit portrait."
       },
-      "default": "standee",
+      "default": "scene",
       "choices": [
-        {
-          "value": "standee",
-          "label": {
-            "zh-CN": "夜皮肤立绘",
-            "en": "Night portrait"
-          }
-        },
         {
           "value": "scene",
           "label": {
             "zh-CN": "场景插画 · 回眸",
             "en": "Scene · looking back"
+          }
+        },
+        {
+          "value": "standee",
+          "label": {
+            "zh-CN": "夜皮肤立绘",
+            "en": "Night portrait"
           },
           "patch": {
             "dark": {
               "backgrounds": {
                 "thread": {
-                  "src": "assets/scene-night.webp",
-                  "fit": "cover",
+                  "src": "assets/standee-night.webp",
+                  "fit": "contain",
                   "position": "right bottom",
                   "opacity": 1
                 }
@@ -780,8 +780,8 @@
     },
     "backgrounds": {
       "thread": {
-        "src": "assets/standee-night.webp",
-        "fit": "contain",
+        "src": "assets/scene-night.webp",
+        "fit": "cover",
         "position": "right bottom",
         "opacity": 1
       }
