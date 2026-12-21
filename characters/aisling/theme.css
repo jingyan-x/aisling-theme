@@ -27,12 +27,13 @@
   z-index: -1;
   border-radius: inherit;
   pointer-events: none;
-  /* 白昼: a breath of hat-teal and ribbon-gold on her side, the reading side stays paper */
+  /* 白昼: ribbon-gold at her feet; hat-teal in the far corner and pooled under the composer, away
+     from her (behind her it showed through the portrait strength as a cool veil on her) */
   background-image:
-    radial-gradient(33% 45% at 88% 30%, rgb(206 221 214 / 58%), transparent 72%),
     radial-gradient(40% 59% at 99.5% 87%, rgb(229 213 182 / 58%), transparent 74%),
-    radial-gradient(30% 30% at 2% 4%, rgb(221 236 240 / 42%), transparent 70%);
-  background-attachment: fixed, fixed, scroll;
+    radial-gradient(34% 36% at 2% 3%, rgb(198 226 231 / 62%), transparent 72%),
+    radial-gradient(42% 26% at 42% 104%, rgb(193 224 229 / 52%), transparent 74%);
+  background-attachment: fixed, scroll, scroll;
 }
 
 /* 夜: violet light high behind her, a deep teal pool at her feet */
@@ -411,22 +412,29 @@ html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > [data-pane
 /* ------------------------------------------------------------------ behind her head
 
    a gold orrery and a soft light (白昼), a soft eclipse (夜), centred on her face and fixed to the
-   window like her; the orrery fades on its reading side in its own drawing */
-.kettu-theme-bg[data-theme-bg-region='thread']:has(> .kettu-theme-bg__media:not([style*='object-fit: cover']))::before {
+   window like her; the orrery fades on its reading side in its own drawing.
+   白昼: the orrery and the light are further layers of her own picture, under her, so she stands
+   in front of them and the portrait strength fades her and them as one (as a layer of their own
+   they showed through her, a pale cyan veil and rings across her). Her picture is opaque within
+   that stack, so the drawing's rings are drawn stronger to read the same at the default strength */
+html:not([data-theme='dark']) .kettu-theme-bg[data-theme-bg-region='window'] ~ * .kettu-pane-area .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-theme-bg__media {
   --d: calc(var(--aw) * 1.22);
   --g: calc(var(--d) * 0.62);
+  background:
+    url('assets/standee-day.webp') right var(--ais-r) top calc(100vh - var(--ais-b) - var(--ah)) / var(--aw) var(--ah) no-repeat fixed,
+    url('assets/decor/rings-day.svg') right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2) / var(--d) var(--d) no-repeat fixed,
+    radial-gradient(closest-side, rgb(255 253 246 / 92%), rgb(214 233 236 / 50%) 48%, transparent 100%) right calc(var(--fx) - var(--g) / 2) top calc(var(--fy) - var(--g) / 2) / var(--g) var(--g) no-repeat fixed;
+}
+
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread']:has(> .kettu-theme-bg__media:not([style*='object-fit: cover']))::before {
+  --d: calc(var(--aw) * 1.22);
+  --g: calc(var(--d) * 0.62);
+  --e: calc(var(--d) * 0.74);
   content: '';
   position: absolute;
   inset: 0;
   pointer-events: none;
   opacity: min(1, calc(var(--ais-art-o, 1) * 100));
-  background:
-    url('assets/decor/rings-day.svg') right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2) / var(--d) var(--d) no-repeat fixed,
-    radial-gradient(closest-side, rgb(255 253 246 / 90%), rgb(220 234 230 / 55%) 45%, transparent 100%) right calc(var(--fx) - var(--g) / 2) top calc(var(--fy) - var(--g) / 2) / var(--g) var(--g) no-repeat fixed;
-}
-
-html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread']:has(> .kettu-theme-bg__media:not([style*='object-fit: cover']))::before {
-  --e: calc(var(--d) * 0.74);
   background:
     url('assets/decor/rings-night.svg') right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2) / var(--d) var(--d) no-repeat fixed,
     url('assets/decor/eclipse-night.svg') right calc(var(--fx) - var(--e) / 2) top calc(var(--fy) - var(--e) / 2) / var(--e) var(--e) no-repeat fixed,
@@ -461,6 +469,23 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread']:has(> .ke
   opacity: var(--ais-art-o, 1);
 }
 
+/* 白昼: her orrery and light are layers under her in the same picture, as in the session */
+html:not([data-theme='dark']) .kettu-theme-bg[data-theme-bg-region='window'] ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::after {
+  --d: calc(var(--aw) * 1.22);
+  --g: calc(var(--d) * 0.62);
+  background-image:
+    url('assets/standee-day.webp'),
+    url('assets/decor/rings-day.svg'),
+    radial-gradient(closest-side, rgb(255 253 246 / 92%), rgb(214 233 236 / 50%) 48%, transparent 100%);
+  background-position:
+    right var(--ais-r) top calc(100vh - var(--ais-b) - var(--ah)),
+    right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2),
+    right calc(var(--fx) - var(--g) / 2) top calc(var(--fy) - var(--g) / 2);
+  background-size: var(--aw) var(--ah), var(--d) var(--d), var(--g) var(--g);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
 html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window'] ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::after {
   background-image: url('assets/standee-night.webp');
   filter:
@@ -474,22 +499,11 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .ke
   filter: brightness(1.06) saturate(1.05);
 }
 
-.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media:not([style*='object-fit: cover'])) ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::before {
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media:not([style*='object-fit: cover'])) ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::before {
   --d: calc(var(--aw) * 1.22);
-  --g: calc(var(--d) * 0.62);
-  background-image:
-    url('assets/decor/rings-day.svg'),
-    radial-gradient(closest-side, rgb(255 253 246 / 90%), rgb(220 234 230 / 55%) 45%, transparent 100%);
-  background-position:
-    right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2),
-    right calc(var(--fx) - var(--g) / 2) top calc(var(--fy) - var(--g) / 2);
-  background-size: var(--d) var(--d), var(--g) var(--g);
+  --e: calc(var(--d) * 0.74);
   background-repeat: no-repeat;
   background-attachment: fixed;
-}
-
-html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media:not([style*='object-fit: cover'])) ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::before {
-  --e: calc(var(--d) * 0.74);
   background-image:
     url('assets/decor/rings-night.svg'),
     url('assets/decor/eclipse-night.svg'),
@@ -537,8 +551,8 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .ke
    down, so 60% 30% keeps it in view whether the panel crops the sides or the head and foot. */
 [data-kettu-region='side-panel'] {
   isolation: isolate;
-  --ais-glass: rgb(255 253 248 / 34%);
-  --ais-glass-filter: blur(10px) saturate(1.05) brightness(1.1);
+  --ais-glass: rgb(250 252 250 / 46%);
+  --ais-glass-filter: blur(14px) saturate(1.2) brightness(1.12);
   --ais-glass-shadow: 0 0 2px rgb(246 241 231 / 90%), 0 0 5px rgb(246 241 231 / 70%);
   --ais-halo:
     0 0 1px rgb(246 241 231 / 100%),
@@ -564,11 +578,13 @@ html[data-theme='dark'] [data-kettu-region='side-panel'] {
   inset: 0;
   z-index: -1;
   pointer-events: none;
+  /* 白昼: the poster keeps its colour (fading it into the parchment left it chalky); its darks are
+     lifted instead, to a dusk blue that dark words still read on, under a light veil at the head
+     (the tabs) and the foot */
   background:
-    linear-gradient(rgb(246 241 231 / 85%), rgb(246 241 231 / 30%) 12%, transparent 30%, transparent 78%, rgb(246 241 231 / 55%)),
+    linear-gradient(rgb(246 241 231 / 78%), rgb(246 241 231 / 22%) 9%, transparent 20%, transparent 84%, rgb(246 241 231 / 45%)),
     url('assets/poster-dream.webp') 60% 30% / cover no-repeat;
-  filter: brightness(1.08) saturate(0.92) contrast(0.94);
-  opacity: 0.55;
+  filter: brightness(1.18) contrast(0.72) saturate(1.15);
 }
 
 html[data-theme='dark'] [data-kettu-region='side-panel']::after {
@@ -687,6 +703,17 @@ html .kp-tview[data-split]:not([data-focused]) .kp-tbox .xterm-screen {
 
 /* ================================================================== sidebar */
 
+/* 白昼: hat-teal light at the head of the sidebar, ribbon-gold at its foot by the signature */
+[data-kettu-region='sidebar'] {
+  background-image:
+    radial-gradient(130% 32% at 0% 0%, rgb(188 222 229 / 78%), transparent 72%),
+    radial-gradient(110% 24% at 50% 100%, rgb(232 214 178 / 42%), transparent 72%);
+}
+
+html[data-theme='dark'] [data-kettu-region='sidebar'] {
+  background-image: none;
+}
+
 /* Keep the signature centered as the sidebar narrows. */
 [data-kettu-region='sidebar']::after {
   content: '';
@@ -699,7 +726,7 @@ html .kp-tview[data-split]:not([data-focused]) .kp-tbox .xterm-screen {
   translate: -50% 0;
   pointer-events: none;
   background: url('assets/signature-light.webp') 50% 54% / 76% auto no-repeat;
-  opacity: 0.62;
+  opacity: 0.85;
 }
 
 html[data-theme='dark'] [data-kettu-region='sidebar']::after {
@@ -770,8 +797,11 @@ html[data-theme='dark'] {
 
 /* ================================================================== composer */
 
+/* 白昼: a faint hat-teal glow round the composer at rest, brighter when it has the focus */
 .kettu-composer .ui-ccc__write {
-  box-shadow: 0 10px 28px -22px rgb(43 49 50 / 55%);
+  box-shadow:
+    0 10px 28px -22px rgb(43 49 50 / 50%),
+    0 8px 36px -14px rgb(29 107 128 / 24%);
   transition: box-shadow 220ms ease;
 }
 

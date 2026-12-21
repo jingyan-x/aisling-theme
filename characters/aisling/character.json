@@ -2,7 +2,7 @@
   "id": "aisling",
   "name": "重返未来 · 爱丝琳（Aisling）",
   "author": "私人主题（素材 © Bluepoch）",
-  "version": "0.1.9",
+  "version": "0.1.10-a",
   "license": "Private use only; artwork © Bluepoch; fonts OFL-1.1",
   "description": "《重返未来：1999》Reverse:1999 | Aisling 爱丝琳。",
   "about": "《重返未来：1999》爱丝琳。白昼是羊皮纸与青蓝巫师帽，夜是午夜靛紫与日蚀；默认皮肤与夜皮肤分立日夜两侧。\n\n作者常用深色模式，浅色模式未打磨，见谅，有问题反馈/建议十分欢迎在github仓库提issue，或者在kettu微信群找作者反馈。\nhttps://github.com/jingyan-x/aisling-theme/",
@@ -159,7 +159,7 @@
       "from": "raw/batch-01/3161.webp",
       "trim": true,
       "tint": {
-        "light": "#9A7230",
+        "light": "original",
         "dark": "#FFDA88"
       }
     }
@@ -548,7 +548,7 @@
   "decor": {
     "light": {
       "ring": "#AB8134",
-      "ringOpacity": "0.38",
+      "ringOpacity": "0.6",
       "sparkle": "#AB8134",
       "sparkleOpacity": "0.85",
       "stamp": "#AB8134",
@@ -586,17 +586,17 @@
       "bgSurface": "#FFFDF8",
       "bgSubtle": "#F0EADF",
       "bgRaised": "#FFFEFA",
-      "bgCodeBlock": "#FFFEFA",
-      "bgCodeInline": "#E9E6DA",
-      "bgHover": "#E7E0D1",
+      "bgCodeBlock": "#FCFEFD",
+      "bgCodeInline": "#DFEBEA",
+      "bgHover": "#E2E5DC",
       "bgSelected": "#D3E5E4",
       "border": "rgb(74 58 30 / 12%)",
       "borderSubtle": "rgb(74 58 30 / 7.5%)",
       "borderStrong": "rgb(74 58 30 / 19%)",
-      "scrollThumb": "#C9BFAD",
+      "scrollThumb": "#B5C4C5",
       "text": "#26313D",
       "text2": "#46525F",
-      "text3": "#59605F",
+      "text3": "#4F5E68",
       "textDisabled": "#A39E92",
       "primary": "#1D6B80",
       "primaryTo": "#17596B",
@@ -624,7 +624,7 @@
       "bubbleBorder": "transparent",
       "selectedFg": "#14596C",
       "codeInline": "#155A6D",
-      "codeHeaderBg": "#F1EBDF",
+      "codeHeaderBg": "#EAF1EE",
       "toast": "#26313D",
       "toastFg": "#F6F1E7",
       "tooltipBg": "#26313D",

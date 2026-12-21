@@ -368,9 +368,13 @@ async function processArt(name, r) {
     const W = meta.width, H = meta.height;
     const a = await sharp(buf).extractChannel(3).raw().toBuffer();
     for (const [mode, color] of Object.entries(r.tint)) {
-      const [R, G, B] = toRgb(color);
       const file = `assets/${name}-${mode}.webp`;
-      await webp(sharp({ create: { width: W, height: H, channels: 3, background: { r: R, g: G, b: B } } }).joinChannel(a, { raw: { width: W, height: H, channels: 1 } })).toFile(path.join(out, file));
+      // "original" keeps the artwork's own colours for that mode
+      if (color === "original") await webp(sharp(buf)).toFile(path.join(out, file));
+      else {
+        const [R, G, B] = toRgb(color);
+        await webp(sharp({ create: { width: W, height: H, channels: 3, background: { r: R, g: G, b: B } } }).joinChannel(a, { raw: { width: W, height: H, channels: 1 } })).toFile(path.join(out, file));
+      }
       files[`${name}-${mode}`] = file;
     }
     return files;
