@@ -1,0 +1,10 @@
+html[data-theme="dark"] [data-sidebar-navigation-root][data-sidebar-flat] {
+  --sidebar-navigation-header-height: {{row}};
+  --height-token-row: {{row}};
+  --sidebar-section-gap: 10px;
+  & :is([data-sidebar-nav-list],[data-section="threads"]) :is(a,button,[role="button"]),
+  & nav > [data-section="threads"] > div {
+    min-height: {{row}};
+    padding-block: 3px;
+  }
+}

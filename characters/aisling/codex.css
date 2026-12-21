@@ -1,83 +1,71 @@
-/* Keep all decoration local to the dark appearance. */
+/* Shared between the Codex++ script, Theme Inject and the offline preview. */
 html[data-theme="dark"] {
-  --ais-night: #15152a;
   --ais-glow: radial-gradient(ellipse 45% 62% at 89% 34%, #69579c5c, transparent),
               radial-gradient(ellipse 46% 60% at 100% 92%, #24487066, transparent);
-
-  & [data-sidebar-navigation-root][data-sidebar-flat] {
-    background-color: #11111f;
-  }
-  @media (min-height: 761px) {
-    & [data-sidebar-navigation-root][data-sidebar-flat]::after {
-      content: "";
-      flex: none;
-      align-self: center;
-      width: min(240px, 100%);
-      aspect-ratio: 13 / 11;
-      pointer-events: none;
-      background: url("assets/signature-dark.webp") 50% 54% / 64% auto no-repeat,
-                  url("assets/decor/stamp-night.svg") center / contain no-repeat;
-    }
-    & [data-sidebar-navigation-root][data-sidebar-flat] > .shrink-0:last-child {
-      order: 1;
-    }
-  }
-
   & [data-app-shell-main-pane] { background-image: var(--ais-glow); }
-  & :is([data-request-input-activity-root]:has(> .thread-scroll-container),
-        [data-app-shell-main-pane]:has([data-home-feed-composer]):not(:has(.thread-scroll-container))) {
-    position: relative;
-    isolation: isolate;
-    overflow: clip;
-    @media (width > 1320px) {
-      &::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        z-index: -1;
-        --ais-w: min(50vw, (100vh - 100px) * .864);
-        /* Keep the face just beyond the text column on smaller displays. */
-        --ais-right: min(8px, calc(50vw - 610px - var(--ais-w) * .41));
-        background: url("assets/scene-night.webp") right var(--ais-right) bottom 8px / var(--ais-w) auto no-repeat fixed;
-        filter: brightness(1.06) saturate(1.05);
-      }
+  & [data-sidebar-navigation-root][data-sidebar-flat] { background-color: #11111f; }
+  & :is([data-app-shell-main-pane], [data-sidebar-navigation-root], [data-app-shell-focus-area="right-panel"]) {
+    font-family: var(--ais-ui);
+    letter-spacing: var(--ais-ui-spacing);
+    & :is(.markdown, [data-message-author-role="assistant"]) {
+      font-family: var(--ais-prose);
+      line-height: var(--ais-height);
+      letter-spacing: var(--ais-spacing);
     }
+    & :is(h1,h2,h3,h4) { letter-spacing: var(--ais-heading-spacing); }
+    & :is(pre, code, kbd) { font-family: var(--ais-code); letter-spacing: normal; }
   }
-  &[data-ais-art="portrait"] :is([data-request-input-activity-root]:has(> .thread-scroll-container),
-        [data-app-shell-main-pane]:has([data-home-feed-composer]):not(:has(.thread-scroll-container)))::after {
-    --ais-w: min(36vw, (100vh - 100px) * .584);
-    --ais-h: calc(var(--ais-w) / .584);
-    --ais-y: calc(8px + var(--ais-h) * .81);
-    background:
-      url("assets/standee-night.webp") right 26px bottom 8px / var(--ais-w) auto no-repeat fixed,
-      url("assets/decor/rings-night.svg") right calc(26px - var(--ais-w) * .03) bottom calc(var(--ais-y) - var(--ais-w) * .5) / var(--ais-w) auto no-repeat fixed,
-      url("assets/decor/eclipse-night.svg") right calc(26px + var(--ais-w) * .1) bottom calc(var(--ais-y) - var(--ais-w) * .37) / calc(var(--ais-w) * .74) auto no-repeat fixed;
-    filter: brightness(1.08) saturate(1.06) drop-shadow(0 0 9px #64aafa55);
+  & .thread-scroll-container .markdown {
+    & h2::before {
+      content: "";
+      display: inline-block;
+      width: .76em;
+      height: .76em;
+      margin-right: .38em;
+      background: var(--ais-star) center / contain no-repeat;
+    }
+    & h3, & a { color: #8fdcd8; }
+    & li::marker { color: #e0b75a; }
+    & ul > li::marker { content: "◆  "; font-size: .68em; }
+    & blockquote {
+      border: 0;
+      padding: 8px 14px 8px 17px;
+      margin-inline: 0;
+      background: linear-gradient(#e0b75a,#b9a6ee) left / 3px 100% no-repeat,
+                  linear-gradient(90deg,#b9a6ee14, transparent 88%);
+    }
+    & hr {
+      height: 16px;
+      border: 0;
+      background: var(--ais-star) center / 12px 12px no-repeat,
+        linear-gradient(90deg,transparent,#e0b75a80 30% 46%,transparent 47% 53%,#e0b75a80 54% 70%,transparent) center / 100% 1px no-repeat;
+    }
+    & th { background-color: #b9a6ee12; }
+    & :not(pre)>code { background: #302e49; color: #dccffb; }
+    & pre { scrollbar-color: #4a4566bb transparent; }
   }
-
-  & [data-app-shell-focus-area="right-panel"]:is(aside, [data-ais-panel]) {
-    background:
-      linear-gradient(#15152ae0, #15152a66 12%, #15152a2e 40%, #15152a38 70%, #15152a99),
-      url("assets/poster-dream.webp") 60% 30% / cover no-repeat var(--ais-night);
-    border-inline-start: 6px solid #11111f;
-    --app-color-background-primary: #15152a65;
-    --app-color-background-secondary: #1d1d3680;
-  }
-  & [data-app-shell-focus-area="right-panel"] [data-app-shell-pane-content-viewport] {
-    background-color: #15152a55;
-    backdrop-filter: blur(7px);
+  & [data-conversation-bubble="standalone"] {
+    background: linear-gradient(#b9a6ee1a,transparent 70%),#373153;
+    color: #f3f0fa;
+    border-radius: 10px;
   }
   & [data-codex-composer-root] [data-composer-body] {
     background-color: #1d1d36f2;
+    border-radius: 14px;
     box-shadow: 0 12px 32px -20px #050416cc;
+    transition: box-shadow .2s;
+    &:focus-within { box-shadow: 0 0 0 3px #b9a6ee29, 0 14px 34px -20px #b9a6ee88; }
+    & button[type="submit"]:enabled { background-image: linear-gradient(135deg,#b9a6ee,#a08be0); color: #1a1530; }
   }
-  & .thread-scroll-container :is(.markdown, [data-message-author-role="assistant"]) h2::before {
-    content: "";
-    display: inline-block;
-    width: .8em;
-    height: .8em;
-    margin-right: .42em;
-    background: url("assets/decor/sparkle-night.svg") center / contain no-repeat;
+  & :is(aside[data-app-shell-focus-area="right-panel"], [data-ais-panel]) {
+    background: linear-gradient(#15152ae0, #15152a66 12%, #15152a2e 40%, #15152a38 70%, #15152a99),
+      var(--ais-poster) 60% 30% / cover no-repeat #15152a !important;
+    border-inline-start: 6px solid #11111f;
+    --app-color-background-primary: #15152a65;
+    --app-color-background-secondary: #1d1d3680;
+    & [data-app-shell-pane-content-viewport] {
+      background-color: #15152a55;
+      backdrop-filter: blur(7px);
+    }
   }
 }

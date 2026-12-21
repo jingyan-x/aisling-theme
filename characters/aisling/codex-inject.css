@@ -1,0 +1,34 @@
+/* Theme Inject supplies the artwork as img elements, outside the conversation. */
+html[data-theme="dark"] #theme-inject-decorations .ti-skin-decoration {
+  pointer-events: none;
+  &[data-region="content"] {
+    width: var(--ais-width) !important;
+    max-width: none !important;
+    inset: auto var(--ais-right) 8px auto !important;
+    opacity: var(--ais-strength) !important;
+    filter: var(--ais-filter);
+    /* Theme Inject paints above text. Fade only its overlapping edge. */
+    --ais-edge: calc(100% + var(--ais-right) - 50vw + var(--ti-decoration-sidebar-width,280px) / 2 + 380px);
+    mask-image: linear-gradient(to right, transparent, #0001 calc(var(--ais-edge) - 24px), #000 calc(var(--ais-edge) + min(7%,48px)));
+  }
+  &[data-region="sidebar"] {
+    width: min(182px, calc(var(--ti-decoration-sidebar-width, 280px) * .76)) !important;
+    inset: auto auto 96px calc(var(--ti-decoration-sidebar-width, 280px) / 2) !important;
+    transform: translateX(-50%) !important;
+    @media (height <= 760px) { display: none !important; }
+  }
+}
+html:not([data-theme="dark"]) #theme-inject-decorations,
+html:has(aside[data-app-shell-focus-area="right-panel"]:not([hidden]),[data-ais-panel].open) #theme-inject-decorations [data-region="content"],
+html:not(:has(.thread-scroll-container,[data-home-feed-composer],[data-testid="home-view"],[data-testid="empty-thread"],[data-testid="home-icon"])) #theme-inject-decorations [data-region="content"],
+html:not(:has([data-sidebar-navigation-root][data-sidebar-flat])) #theme-inject-decorations [data-region="sidebar"] {
+  display: none !important;
+}
+@media (height > 760px) {
+  html[data-theme="dark"] [data-sidebar-navigation-root][data-sidebar-flat]::after {
+    content:"";
+    flex:none;
+    height:194px;
+  }
+  html[data-theme="dark"] [data-sidebar-navigation-root][data-sidebar-flat] > .shrink-0:last-child { order:1; }
+}

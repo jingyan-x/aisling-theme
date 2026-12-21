@@ -1,133 +1,253 @@
 <!doctype html>
 <html lang="zh-CN" data-theme="dark">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{{title}} · Codex 主题预览</title>
-<style>
-  * { box-sizing: border-box }
-  body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: var(--surface); color: var(--ink); font: 14px/1.6 system-ui, sans-serif }
-  :root { --muted: color-mix(in srgb, var(--ink) 69%, var(--surface)); --line: color-mix(in srgb, var(--ink) 13%, transparent); --tint: color-mix(in srgb, var(--accent) 15%, var(--surface)) }
-  html[data-theme=dark] { color-scheme: dark }
-  header, footer, .tools, .switch { display: flex; align-items: center; gap: 12px }
-  header { padding: 14px 22px; border-bottom: 1px solid var(--line); flex-wrap: wrap }
-  header strong { font-size: 16px; margin-right: auto; letter-spacing: .02em }
-  button, label { cursor: pointer; font: inherit }
-  button { padding: 6px 14px; border: 0; background: transparent; color: inherit; border-radius: 8px }
-  .switch { padding: 3px; gap: 2px; border-radius: 11px; background: var(--line) }
-  [aria-pressed=true] { background: var(--surface); box-shadow: 0 1px 4px #0002 }
-  input { accent-color: var(--accent); vertical-align: middle }
-  #copy { background: var(--accent); color: var(--surface); font-weight: 650; min-width: 106px }
-  main { min-height: 0; flex: 1; display: flex }
-  aside { display: flex; flex-direction: column; width: clamp(224px,19vw,308px); background: color-mix(in srgb,var(--surface) 96%,black); padding: 18px 10px 10px; border-right: 1px solid var(--line) }
-  nav { flex: 1; overflow: auto; min-height: 0 }
-  nav div, .shrink-0 { padding: 7px 12px; border-radius: 9px }
-  nav small { display: block; margin: 26px 12px 7px }
-  small, .tools, footer, label { color: var(--muted) }
-  .selected, .prompt { background: var(--tint) }
-  section { min-width: 0; flex: 1; display: flex; flex-direction: column; overflow: hidden; padding: 0 24px }
-  .thread-scroll-container { min-height: 0; flex: 1; overflow-y: auto; padding: 7vh 0 40px }
-  article, .composer { width: min(720px, 100%); margin: auto }
-  .prompt { width: fit-content; margin-left: auto; padding: 10px 17px; border-radius: 17px; margin-bottom: 38px }
-  h2 { font-size: 20px; letter-spacing: .01em }
-  article { font-size: 15px }
-  pre, .composer { background: color-mix(in srgb,var(--surface) 96%,var(--ink)); border: 1px solid var(--line); border-radius: 16px; padding: 17px; overflow: auto }
-  pre { font: 14px/1.9 "Cascadia Mono", Consolas, monospace }
-  .composer { margin-bottom: 4vh; border-radius: 24px; color: var(--muted); box-shadow: 0 4px 24px #0000000a }
-  .tools { margin-top: 32px }
-  .send { margin-left: auto; background: var(--ink); color: var(--surface); border-radius: 50%; width: 32px; height: 32px; text-align: center; line-height: 32px; font-size: 20px }
-  footer { justify-content: center; padding: 9px 18px; border-top: 1px solid var(--line); font-size: 13px }
-  b { color: var(--accent) }
-  [data-theme=dark] pre { background: #1a1b26; color: #c0caf5; --accent: #bb9af7; --gold: #0db9d7 }
-  em { color: var(--gold); font-style: normal }
-  del { color: var(--removed) }
-  ins { color: var(--added); text-decoration: none }
-  textarea { width: min(90vw,640px); height: 12em; font: 13px monospace }
-  dialog { background: var(--surface); color: inherit; border: 1px solid var(--line); border-radius: 12px }
-  @media(max-width: 760px) { aside { display: none } header strong { width: 100% } header { padding: 10px; gap: 7px } section { padding: 0 12px } button { padding-inline: 9px } }
-  [data-ais-panel] { width: min(34vw,480px); padding: 22px; }
-  [data-ais-panel] div { margin-top: 44vh; border: 1px solid var(--line); padding: 18px; border-radius: 14px }
-  [data-ais-panel] small {color: inherit}
-  @media (max-width: 760px) { [data-ais-panel]{position:absolute; right:0; width:80%; height:70%; z-index:2} }
-</style>
-<style>{{type}}</style>
-<style id="art">{{art}}</style>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>爱丝琳 · Codex 暗色主题</title>
+  <style>
+    * { box-sizing:border-box }
+    :root { color-scheme:dark; --ink:#ece8f4; --line:#c8bcf525; --muted:#bcb6cf; --violet:#c5b4fa; --teal:#8fdcd8 }
+    body { margin:0; background:#0e0e1c; color:var(--ink); font:14px/1.5 "Plus Jakarta Sans",system-ui,"Microsoft YaHei UI",sans-serif; height:100dvh; display:flex; flex-direction:column }
+    button,select,input { color:inherit; font:inherit; cursor:pointer; accent-color:var(--violet) }
+    button,select { border:1px solid var(--line); border-radius:9px; padding:8px 13px; background:#1d1d36 }
+    button:hover,select:hover { border-color:#a39dbb }
+    button:focus-visible,select:focus-visible,input:focus-visible { outline:2px solid var(--teal); outline-offset:3px }
+    header,form,.group,.brand,.action,.tools,footer,label { display:flex; align-items:center; gap:10px }
+    header,form { padding:12px 22px; border-bottom:1px solid var(--line); flex-wrap:wrap }
+    header { background:linear-gradient(105deg,#201d39,#141426 58%); justify-content:space-between }
+    .brand img { width:46px; height:46px; object-fit:contain }
+    .brand strong { font-size:17px; letter-spacing:.04em }
+    .brand small { display:block; font-size:11px; letter-spacing:.08em }
+    #theme-inject-decorations { position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:1; --ti-decoration-sidebar-width:clamp(228px,19vw,305px) }
+    .ti-skin-decoration { position:absolute; height:auto; }
+    @media(max-width:1320px) { .ti-skin-decoration[data-region=content] { display:none } }
+    @media(max-width:900px) { .ti-skin-decoration[data-region=sidebar] { display:none } }
+    .group,.action { flex-wrap:wrap }
+    #save { background:var(--violet); color:#18162c; font-weight:700 }
+    #save:hover { background:#d6caff }
+    form { background:#17162b; gap:14px; font-size:13px }
+    form button,select { padding:6px 10px; font-size:13px }
+    label { gap:7px; color:var(--muted) }
+    select { color:var(--ink); max-width:190px }
+    fieldset { border:0; padding:0; margin:0; display:flex; gap:3px; background:#0f0e1f; border-radius:9px }
+    fieldset button { border-color:transparent; background:transparent; color:var(--muted) }
+    button[aria-pressed=true] { background:#373153; color:#f3f0fa; border-color:#b9a6ee55 }
+    #ink button::before { content:""; background:var(--dot); display:inline-block; height:8px; width:8px; border-radius:50%; margin-right:6px }
+    #strength { width:105px } output { color:var(--ink); min-width:38px; font-variant-numeric:tabular-nums }
+    details { position:relative }
+    summary { cursor:pointer; color:var(--violet); padding:7px }
+    .more { position:absolute; top:44px; right:0; width:280px; background:#22213b; padding:18px; z-index:5; display:grid; gap:16px; border:1px solid var(--line); border-radius:14px; box-shadow:0 16px 46px #0007 }
+    .more label:has(select) { justify-content:space-between; white-space:nowrap }
+    #code { max-width:170px }
+    #reset { margin-left:auto; color:var(--muted); background:transparent }
+    main { flex:1; display:flex; min-height:0; background:#15152a; overflow:hidden; position:relative }
+    aside { background:#11111f; width:clamp(228px,19vw,305px); flex:none; display:flex; flex-direction:column; padding:18px 10px 10px; border-right:1px solid var(--line) }
+    nav { flex:1; overflow:auto }
+    nav div,nav [role=button],.shrink-0 { padding:7px 12px; border-radius:6px }
+    small { color:var(--muted) }
+    nav small { display:block; margin:26px 12px 7px }
+    nav .selected { background:#34304f; color:#d9cbfb }
+    section { flex:1; display:flex; flex-direction:column; min-width:0; padding-inline:24px }
+    .thread-scroll-container { flex:1; overflow:auto; padding:4vh 0 28px }
+    article,.composer { width:min(720px,100%); margin:auto }
+    article { font-size:15px }
+    .prompt { width:fit-content; margin:0 0 28px auto; padding:10px 16px }
+    h2 { font-size:20px; margin:0 0 10px }
+    p { margin:8px 0 16px }
+    pre { border-radius:8px; border:1px solid var(--line); background:#1c1b36; line-height:1.7; font-size:14px; padding:0 16px 16px; overflow:auto }
+    pre small { display:block; margin:0 -16px 12px; padding:7px 16px; background:linear-gradient(90deg,#e0b75a17,transparent),#24233f }
+    .kw { color:#ceacf9 } .fn { color:#6fd3cf } em { font-style:normal; color:#e8c987 }
+    .composer { margin-bottom:3vh; padding:16px; color:var(--muted); border:1px solid var(--line); border-radius:14px }
+    .tools { margin-top:22px; font-size:13px }
+    .tools span { margin-left:auto; border-radius:50%; width:30px; line-height:30px; color:#1a1530; background:#b9a6ee; font-size:20px; text-align:center }
+    [data-ais-panel] { width:0; flex:none; visibility:hidden; overflow:hidden; transition:width .36s ease,visibility .36s; border-width:0!important }
+    [data-ais-panel].open { width:min(34vw,480px); visibility:visible; border-width:6px!important }
+    [data-ais-panel]>div { width:min(34vw,480px); padding:22px }
+    [data-app-shell-pane-content-viewport] { margin:40vh 10px 0 0; border:1px solid var(--line); padding:18px; border-radius:14px; background:#17162ba1 }
+    footer { padding:9px 22px; justify-content:space-between; color:var(--muted); font-size:12px; gap:12px; border-top:1px solid var(--line) }
+    dialog { background:#1d1d36; color:inherit; padding:20px; border-radius:14px; border:1px solid var(--line) }
+    textarea { display:block; width:min(76vw,570px); height:12em; margin-block:14px }
+    @media (max-width:900px) {
+      aside { display:none } header,form { padding:9px; gap:7px }
+      #preset { max-width:132px } .more { position:fixed; top:30%; left:50%; transform:translateX(-50%) }
+      [data-ais-panel] { position:absolute; inset:0 0 0 auto; z-index:2 }
+      [data-ais-panel].open,[data-ais-panel]>div { width:min(85vw,420px) }
+      .action button { font-size:12px; padding:7px } section { padding-inline:12px }
+      footer small { display:none } .composer { margin-bottom:8px; padding:9px } .tools { margin-top:6px }
+    }
+    @media (prefers-reduced-motion:reduce) { [data-ais-panel] { transition:none } }
+  </style>
+  <style id="appearance"></style>
+</head>
+<body>
 <header>
-  <strong>{{title}}　<small>Codex 预览</small></strong>
-  <div class="switch"><button data-mode="scene">回眸</button><button data-mode="portrait">夜装</button></div><button id="panel" aria-pressed="false">梦境面板</button>
-  <label><input id="decor" type="checkbox" checked> 装饰</label>
-  <button id="copy">复制主题</button>
+  <div class="brand"><img src="{{icon}}" alt=""><div><strong>爱丝琳 · 夜</strong><small id="version"></small></div></div>
+  <div class="action">
+    <label>模拟预览<select id="renderer"><option value="inject">Theme Inject</option><option value="plus">Codex++</option></select></label>
+    <button id="copy">复制原生主题</button>
+    <button id="script">导出 Codex++ 脚本</button>
+    <button id="save">下载 Theme Inject 包</button>
+  </div>
 </header>
+<form id="choices" autocomplete="off">
+  <fieldset id="art" aria-label="夜间主视觉"></fieldset>
+  <label>浓度 <input id="strength" type="range"><output for="strength"></output></label>
+  <fieldset id="ink" aria-label="签名颜色"></fieldset>
+  <label>字体 <select id="preset"></select></label>
+  <details>
+    <summary>排版</summary>
+    <div class="more">
+      <label>代码字体<select id="code"></select></label>
+      <label><input type="checkbox" id="read">阅读舒展</label>
+      <label><input type="checkbox" id="dense">紧凑侧栏与控件</label>
+    </div>
+  </details>
+  <button type="button" id="panel" aria-pressed="false">梦境面板</button>
+  <button type="button" id="reset">恢复默认</button>
+</form>
 <main>
   <aside data-sidebar-navigation-root data-sidebar-flat>
     <nav>
       <div>＋　新对话</div><div>⌕　搜索</div>
       <small>项目</small>
       <div>▾　Observatory</div>
-      <div class="selected">　星图配色</div><div>　望远镜校准记录</div><div>　导出本月观测日志</div>
+      <div data-section="threads">
+        <div class="selected">星图配色</div><div>望远镜校准记录</div><div>导出本月观测日志</div>
+      </div>
     </nav>
     <div class="shrink-0">⚙　设置</div>
   </aside>
   <section data-app-shell-main-pane data-request-input-activity-root>
     <div class="thread-scroll-container">
       <article class="markdown">
-        <div class="prompt">把星图上选中的星星换成金色。</div>
+        <div class="prompt" data-conversation-bubble="standalone">把星图上选中的星星换成金色。</div>
         <h2>星图配色</h2>
         <p>选中的星星会用<em>金色</em>标出，其他星星沿用原来的颜色。</p>
-        <pre><small>TypeScript</small>
-
-<b>function</b> starColor(selected: <em>boolean</em>) {
-  <b>return</b> selected ? palette.gold : palette.ink
+        <pre><small>TypeScript</small><span class="kw">function</span> <span class="fn">starColor</span>(selected: <em>boolean</em>) {
+  <span class="kw">return</span> selected ? palette.gold : palette.ink
 }</pre>
-        <p><small>star-map.ts　</small> <ins>+3</ins>　<del>−1</del></p>
+        <blockquote>选中星体后，按 Esc 可以取消选择。</blockquote>
+        <hr>
       </article>
     </div>
-    <div class="composer">继续对话
-      <div class="tools">＋　Codex <span class="send">↑</span></div>
+    <div data-codex-composer-root>
+      <div class="composer" data-composer-body>继续对话<div class="tools">＋　Codex <span>↑</span></div></div>
     </div>
   </section>
-  <div hidden data-app-shell-focus-area="right-panel" data-ais-panel>
-    <strong>梦境</strong>
-    <div data-app-shell-pane-content-viewport>Observatory<br><small>star-map.ts</small></div>
+  <div data-app-shell-focus-area="right-panel" data-ais-panel>
+    <div><strong>梦境</strong><div data-app-shell-pane-content-viewport>Observatory<br><small>star-map.ts</small></div></div>
+  </div>
+  <div id="theme-inject-decorations" aria-hidden="true">
+    <img class="ti-skin-decoration" data-region="sidebar" alt="">
+    <img class="ti-skin-decoration" data-region="content" alt="">
   </div>
 </main>
-<footer id="hint" role="status"></footer>
-<dialog><p>按 Ctrl+C 复制下方主题串，然后到 Codex 的「设置 → 外观」导入。</p>
-  <textarea readonly></textarea><form method="dialog"><button>关闭</button></form>
-</dialog>
-<script type="text/plain" id="dark">{{dark}}</script>
+<footer><span id="hint" role="status"></span><small>离线模拟预览 · 导出使用当前设置</small></footer>
+<dialog>按 Ctrl+C 复制主题串，再到 Codex「设置 → 外观」中导入。<textarea readonly></textarea><button id="close">关闭</button></dialog>
+<script>{{fflate}}</script>
 <script>
-  const root = document.documentElement
-  const modes = document.querySelectorAll('[data-mode]')
-  const hint = document.querySelector('#hint')
-  const current = () => document.getElementById(root.dataset.theme).textContent
-  function select(mode) {
-    root.dataset.aisArt = mode
-    for (const btn of modes) btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode))
-    const {theme:t, codeThemeId} = JSON.parse(current().slice('codex-theme-v1:'.length))
-    const colors = {surface:t.surface, accent:t.accent, ink:t.ink, gold:t.semanticColors.skill, added:t.semanticColors.diffAdded, removed:t.semanticColors.diffRemoved}
-    for (const [name,value] of Object.entries(colors)) root.style.setProperty('--'+name, value)
-    hint.textContent = '深色模拟预览 · Claude 现代 · 正文行高 1.68 · ' + codeThemeId + ' 高亮。角色装饰需单独启用。'
+{{factory}}
+const data = {{data}};
+const port = createPort(data,fflate.zipSync);
+const state = {...port.defaults};
+const el = id => document.getElementById(id);
+const hint = text => el("hint").textContent = text;
+const option = key => data.options.find(o=>o.id===key);
+const controls = {preset:"typography",code:"code-font",read:"reading",dense:"compact",strength:"portrait-dark"};
+el("version").textContent = "CODEX  /  "+data.version+"   ·   KETTU "+data.base;
+for (const [id,key] of [["art","night-art"],["ink","signature"]]) {
+  const dots = {red:"#ff6559",nightmare:"#df3971",gold:"#ffda88"};
+  for(const item of option(key).choices) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = item.label.split(" · ").at(-1);
+    button.dataset.value = item.value;
+    if (dots[item.value]) button.style.setProperty("--dot",dots[item.value]);
+    button.onclick = ()=>{state[key]=item.value; render()};
+    el(id).append(button);
   }
-  for (const btn of modes) btn.onclick = () => select(btn.dataset.mode)
-  document.querySelector('#decor').onchange = event => {
-    document.querySelector('#art').sheet.disabled = !event.target.checked
+}
+for (const [id,key] of Object.entries(controls)) {
+  const field = el(id);
+  if(field.tagName==="SELECT") {
+    for (const item of option(key).choices) field.add(new Option(item.label,item.value));
   }
-  document.querySelector('#copy').onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(current())
-      hint.textContent = '已复制。在 Codex「设置 → 外观 → 深色主题」中点「导入」。'
-    } catch {
-      const area = document.querySelector('textarea')
-      area.value = current()
-      document.querySelector('dialog').showModal()
-      area.select()
+  if(field.type==="range") {
+    const {min,max,step}=option(key);
+    Object.assign(field,{min,max,step});
+  }
+  field.oninput = ()=>{
+    state[key]=field.type==="checkbox"?field.checked:field.type==="range"?field.valueAsNumber:field.value;
+    render();
+  };
+}
+let cssKey;
+function render() {
+  for (const [id,key] of Object.entries(controls)) {
+    const field=el(id);
+    if (field.type==="checkbox") field.checked=state[key];
+    else field.value=state[key];
+  }
+  for(const [id,key] of [["art","night-art"],["ink","signature"]]){
+    for(const b of el(id).children)b.setAttribute("aria-pressed",String(b.dataset.value===state[key]));
+  }
+  const strength=state["portrait-dark"];
+  document.querySelector("output").textContent=Math.round(strength*100)+"%";
+  const inject=el("renderer").value==="inject";
+  const key=JSON.stringify({...state,"portrait-dark":0,inject});
+  if(cssKey!==key) {
+    el("appearance").textContent=port.stylesFor(state,inject);
+    const layer=el("theme-inject-decorations");
+    layer.hidden=!inject;
+    if(inject) {
+      layer.children[0].src=data.assets[state.signature];
+      layer.children[1].src=data.assets[state["night-art"]];
     }
+    cssKey=key;
   }
-  document.querySelector('#panel').onclick = event => {
-    const panel = document.querySelector('[data-ais-panel]')
-    panel.hidden = !panel.hidden
-    event.target.setAttribute('aria-pressed', String(!panel.hidden))
+  document.documentElement.style.setProperty("--ais-strength",strength);
+  hint(innerWidth<=1320?"窗口宽度超过 1320 像素时显示夜间主视觉。":innerHeight<=760?"窗口高度超过 760 像素时显示签名。":"原生主题串含配色和字体名称。插画与排版请用右上角的装饰包。");
+}
+el("renderer").onchange=render;
+el("reset").onclick=()=>{
+  Object.assign(state,port.defaults);
+  el("renderer").value="inject";
+  document.querySelector("[data-ais-panel]").classList.remove("open");
+  el("panel").setAttribute("aria-pressed","false");
+  render();
+};
+el("panel").onclick=()=>el("panel").setAttribute("aria-pressed",String(document.querySelector("[data-ais-panel]").classList.toggle("open")));
+document.addEventListener("click",e=>{if(!e.target.closest("details"))document.querySelector("details").open=false});
+function save(file,bytes,type) {
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([bytes],{type}));
+  a.download=file;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+}
+el("save").onclick=()=>{
+  const strength=Math.round(state["portrait-dark"]*100);
+  const filename=[data.id,state["night-art"],state.signature,strength,state.typography].join("-");
+  save(filename+".zip",port.archive(state),"application/zip");
+  hint("在 Theme Inject 主题库导入下载的 ZIP，勾选「启用并信任自定义 CSS」，保存并应用。");
+};
+el("script").onclick=()=>{
+  save(data.id+"-art.js",port.script(state),"text/javascript");
+  hint("将脚本放入 Codex++ 的 user_scripts 目录，启用后重载窗口。");
+};
+el("copy").onclick=async()=>{
+  const value=port.share(state);
+  try { await navigator.clipboard.writeText(value); hint("已复制。在 Codex「设置 → 外观」选择深色并导入。"); }
+  catch {
+    const area=document.querySelector("textarea");
+    area.value=value;
+    document.querySelector("dialog").showModal();
+    area.select();
   }
-  select('scene')
+};
+el("close").onclick=()=>document.querySelector("dialog").close();
+window.addEventListener("resize",render);
+render();
 </script>
+</body>
 </html>

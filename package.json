@@ -8,6 +8,7 @@
     "check": "node tools/check-contrast.mjs dist"
   },
   "devDependencies": {
+    "fflate": "^0.8.2",
     "sharp": "^0.35.6"
   }
 }

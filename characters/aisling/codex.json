@@ -1,16 +1,19 @@
 {
+  "version": "0.2.0-a",
   "dark": {
     "codeThemeId": "tokyo-night",
     "contrast": 62,
     "scene": "assets/scene-night.webp",
-    "signature": "assets/signature-dark.webp",
-    "orbit": "assets/decor/stamp-night.svg"
-  },
-  "fonts": {
-    "ui": "\"Plus Jakarta Sans\", \"Microsoft YaHei UI\", system-ui, sans-serif",
-    "code": "\"JetBrains Mono\", \"Cascadia Mono\", Consolas, monospace",
-    "content": "\"Plus Jakarta Sans\", \"Microsoft YaHei UI\", system-ui, sans-serif"
-  },
-  "version": "0.1.8-b",
-  "typography": "claude-sans"
+    "standee": "assets/standee-night.webp",
+    "rings": "assets/decor/rings-night.svg",
+    "eclipse": "assets/decor/eclipse-night.svg",
+    "poster": "assets/poster-dream.webp",
+    "sparkle": "assets/decor/sparkle-night.svg",
+    "icon": "assets/icon-night.png",
+    "inks": {
+      "red": "assets/signature-red-dark.webp",
+      "nightmare": "assets/signature-nightmare-dark.webp",
+      "gold": "assets/signature-dark.webp"
+    }
+  }
 }
