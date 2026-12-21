@@ -6,7 +6,8 @@
 // {"type":"text"} (into the focused element) | {"key":"Enter"} | {"cdp":["Method",{params}]} |
 // {"record":"name","ms":1500,"during":[steps…]} (screencast frames while the inner steps run, to
 // <out-prefix>-<name>/NNNN-<ms>.jpg) | {"trace":"name","ms":1500,"during":[steps…]} (a DevTools
-// performance trace, to <out-prefix>-<name>.json). Screenshots go to <out-prefix>-<name>.png.
+// performance trace, to <out-prefix>-<name>.json) | {"session":true} (opens the conversation copied
+// in with KETTU_SHOT_SESSION, see below). Screenshots go to <out-prefix>-<name>.png.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -24,7 +25,7 @@ fs.writeFileSync(path.join(ud, "settings.json"), JSON.stringify({
   version: 1, agentRegistrationVersion: 1, initialSetup: { done: true }, onboarding: { done: true, step: "agents" },
   general: { language: "zh-CN", openAtLogin: false, background: false, trayIcon: false, restoreLastSession: false, defaultAgent: "claude-code" },
   agents: { "claude-code": { enabled: true } },
-  appearance: { theme: mode, colorTheme: slug, reduceMotion: "never", zoom: 1 },
+  appearance: { theme: mode, colorTheme: slug, reduceMotion: "never", zoom: Number(process.env.KETTU_SHOT_ZOOM ?? 1) },
 }));
 // one throwaway project, so a session can be started in it
 const proj = path.join(ud, "proj");
@@ -32,6 +33,39 @@ fs.mkdirSync(proj, { recursive: true });
 fs.mkdirSync(path.join(ud, "state"), { recursive: true });
 fs.writeFileSync(path.join(ud, "state", "projects.json"), JSON.stringify({ version: 1, projects: [{ path: proj, name: "shot", addedAt: Date.now(), lastOpenedAt: Date.now() }] }));
 fs.mkdirSync(path.dirname(path.resolve(prefix)), { recursive: true });
+
+// KETTU_SHOT_SESSION=<session id>: copy that one conversation from this machine's Kettu (read only)
+// into the throwaway instance, under the throwaway project, so a long thread can be tested without
+// generating one. The step {"session":true} opens it.
+let copiedTitle = null;
+if (process.env.KETTU_SHOT_SESSION) {
+  const { DatabaseSync } = await import("node:sqlite");
+  const sid = process.env.KETTU_SHOT_SESSION;
+  const real = path.join(process.env.APPDATA, "Kettu", "state");
+  const sess = JSON.parse(fs.readFileSync(path.join(real, "sessions.json"), "utf8"));
+  const one = sess.sessions.find((x) => x.id === sid);
+  if (!one) throw new Error(`no session ${sid}`);
+  copiedTitle = one.title;
+  fs.writeFileSync(path.join(ud, "state", "sessions.json"), JSON.stringify({ ...sess, sessions: [{ ...one, projectPath: proj, parentId: null }] }));
+  const src = new DatabaseSync(path.join(real, "threads.db"), { readOnly: true });
+  const dst = new DatabaseSync(path.join(ud, "state", "threads.db"));
+  for (const { sql } of src.prepare("select sql from sqlite_master where sql is not null and name not like 'sqlite_%' order by type = 'table' desc").all()) {
+    try { dst.exec(sql); } catch {}
+  }
+  dst.exec(`pragma user_version = ${src.prepare("pragma user_version").get().user_version}`);
+  for (const t of ["threads", "entries", "blobs"]) {
+    const rows = src.prepare(`select * from ${t} where session_id = ?`).all(sid);
+    if (!rows.length) continue;
+    const cols = Object.keys(rows[0]);
+    const ins = dst.prepare(`insert into ${t} (${cols.join(",")}) values (${cols.map(() => "?").join(",")})`);
+    dst.exec("begin");
+    for (const r of rows) ins.run(...cols.map((c) => r[c]));
+    dst.exec("commit");
+  }
+  src.close();
+  dst.close();
+  console.log("copied session", sid);
+}
 
 const port = 9300 + Math.floor(Math.random() * 400);
 const proc = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${port}`], { stdio: "ignore", detached: false });
@@ -92,6 +126,14 @@ try {
         if (!el) return false; (el.closest('button, a, [role=button], [role=link], [data-kettu-slot=sidebar-item]') ?? el).click(); return true; })()`);
       if (!ok) console.warn("not found:", s.click);
       await sleep(s.after ?? 1500);
+    }
+    if (s.session && copiedTitle) {
+      const ok = await ev(`(() => { const t = ${JSON.stringify(copiedTitle)};
+        const el = [...document.querySelectorAll('[data-kettu-slot=sidebar-item], a, button, [role=button]')]
+          .filter((e) => e.offsetParent && e.textContent.includes(t)).sort((a, b) => a.textContent.length - b.textContent.length)[0];
+        if (!el) return false; el.click(); return true; })()`);
+      if (!ok) console.warn("session not in the sidebar:", copiedTitle);
+      await sleep(s.after ?? 4000);
     }
     if (s.eval) console.log(JSON.stringify(await ev(s.eval)));
     if (s.cdp) await c.send(s.cdp[0], s.cdp[1] ?? {});

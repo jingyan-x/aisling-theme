@@ -245,23 +245,72 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-
   --ais-glide-d: inherit;
 }
 
-/* the reading column (its row: the conversation's slot; the column: up to --thread-column + 64px,
-   centred) and the composer (its row: the gutter's inside, less its 32px sides; the column: up to
-   --thread-column). --ais-shift is where each was, measured from where it now is */
+/* the floating board takes its width off the right of both rows (padding, on the attribute that
+   shows it), so how far they move counts it in too, read the same way: the board there now, and,
+   opening, the board that was there before the panel came */
+@property --ais-rail-now {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --ais-rail-was {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+.ks-session-stage > .ks-session-stage__main,
+.ks-session-stage > .ks-session-stage__main > :is(.ks-session-stage__body, .ks-composer-gutter),
+.ks-session-stage > .ks-session-stage__main > .ks-session-stage__body > .ks-thread,
+.ks-session-stage > .ks-session-stage__main > .ks-session-stage__body > .ks-thread > [data-slot='message-scroller-viewport'],
+.ks-session-stage > .ks-session-stage__main > .ks-session-stage__body > .ks-thread > [data-slot='message-scroller-viewport'] > .ks-thread__slot,
+.ks-session-stage > .ks-session-stage__main > .ks-composer-gutter > .ks-composer-gutter__inner {
+  --kb-rail-width: inherit;
+}
+
+html .kettu-pane-area[data-glide] > #content .ks-session-stage[data-floating-board='true'] :is(.ks-thread__slot, .ks-composer-gutter__inner) {
+  --ais-rail-now: var(--kb-rail-width, 0px);
+}
+
+html .kettu-pane-area[data-glide='open'] > #content .ks-session-stage[data-board-glide-dir='close'] :is(.ks-thread__slot, .ks-composer-gutter__inner) {
+  --ais-rail-was: var(--kb-rail-width, 0px);
+}
+
+/* the reading column (its row: the conversation's slot, less the board; the column: up to
+   --thread-column + 64px, centred) and the composer (its row: the gutter's inside, which the board
+   already narrows, less its 32px sides; the column: up to --thread-column). --ais-shift is where
+   each was, measured from where it now is */
 html .kettu-pane-area[data-glide='open'] > #content .ks-thread__slot {
-  --ais-shift: calc(max(0px, (var(--ais-pa-w) - 19px - var(--thread-column) - 64px) / 2) - max(0px, (100% - var(--thread-column) - 64px) / 2));
+  --ais-shift: calc(max(0px, (var(--ais-pa-w) - 19px - var(--ais-rail-was) - var(--thread-column) - 64px) / 2) - max(0px, (100% - var(--ais-rail-now) - var(--thread-column) - 64px) / 2));
 }
 
 html .kettu-pane-area[data-glide='open'] > #content .ks-composer-gutter__inner {
-  --ais-shift: calc(max(0px, (var(--ais-pa-w) - 19px - 64px - var(--thread-column)) / 2) - max(0px, (100% - 64px - var(--thread-column)) / 2));
+  --ais-shift: calc(max(0px, (var(--ais-pa-w) - 19px - var(--ais-rail-was) - 64px - var(--thread-column)) / 2) - max(0px, (100% - 64px - var(--thread-column)) / 2));
 }
 
 html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .ks-thread__slot {
-  --ais-shift: calc(max(0px, (100% - var(--ais-glide-d) - var(--thread-column) - 64px) / 2) - max(0px, (100% - var(--thread-column) - 64px) / 2));
+  --ais-shift: calc(max(0px, (100% - var(--ais-glide-d) - var(--thread-column) - 64px) / 2) - max(0px, (100% - var(--ais-rail-now) - var(--thread-column) - 64px) / 2));
 }
 
 html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .ks-composer-gutter__inner {
-  --ais-shift: calc(max(0px, (100% - var(--ais-glide-d) - 64px - var(--thread-column)) / 2) - max(0px, (100% - 64px - var(--thread-column)) / 2));
+  --ais-shift: calc(max(0px, (100% + var(--ais-rail-now) - var(--ais-glide-d) - 64px - var(--thread-column)) / 2) - max(0px, (100% - 64px - var(--thread-column)) / 2));
+}
+
+/* this slide already carries the board's part, so Kettu's own slide of the column for the board
+   (which may start a frame later and left the column a frame out of place) runs flat meanwhile;
+   it is flattened through its measure, not stopped, so it is not started over when the panel
+   settles */
+html .kettu-pane-area[data-glide] > #content .ks-session-stage .ks-thread__slot > .ks-thread__column,
+html .kettu-pane-area[data-glide] > #content .ks-session-stage :is(.ks-composer-column, .ks-sent-back__card, .ks-project-config-banner__card) {
+  --kb-content-from-x: 0px;
+}
+
+/* moved right, the conversation's slot would hang past its scroller and give it a sideways
+   scrollbar above the composer for the length of the slide; the scroller never scrolls sideways
+   (wide tables and code scroll in their own boxes) */
+.kettu-pane-area [data-slot='message-scroller-viewport'] {
+  overflow-x: hidden;
 }
 
 /* (the board clips the conversation's row while it folds away beside a narrow session; that row
@@ -280,13 +329,6 @@ html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .
 html .kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > #content .ks-session-stage .ks-thread__slot,
 html .kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > #content .ks-composer-gutter__inner {
   animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-/* when the board gives way to the panel, Kettu slides the session from where the board had it on a
-   slow-in curve of its own; the two slides add up, so this one takes the same curve */
-html .kettu-pane-area[data-glide] > #content .ks-session-stage[data-board-glide-dir='close'] .ks-thread__slot,
-html .kettu-pane-area[data-glide] > #content .ks-session-stage[data-board-glide-dir='close'] .ks-composer-gutter__inner {
-  animation-timing-function: cubic-bezier(0.32, 0, 0.24, 1);
 }
 
 .kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > [data-panel]:not(#content) {
@@ -333,7 +375,8 @@ html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > [data-pane
 }
 
 /* the floating board sits on the session's right edge and has its own slide in and out; while the
-   panel moves it steps out of the way at once and comes back where it belongs once the panel has
+   panel moves it is gone at once (the session is already at its new width, so a fade showed it
+   thrown sideways first) and comes back where it belongs once the panel has
    settled */
 .kettu-pane-area .ks-session-stage > .kb-floating-rail {
   transition: opacity 0.22s ease;
@@ -341,7 +384,7 @@ html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > [data-pane
 
 .kettu-pane-area[data-glide] .ks-session-stage > .kb-floating-rail {
   opacity: 0;
-  transition-duration: 0.08s;
+  transition: none;
 }
 
 @keyframes ais-glide-shift {
