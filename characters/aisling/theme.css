@@ -308,15 +308,16 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread']:has(> .ke
    The new-session page and the like show her too, in the same place: on the card's ::before, under
    the page (the card is an isolated stack, so -1 keeps her over its ground and under the ambient
    light, as in the session), and her decor on the card's own ground beneath her. Only while Kettu
-   shows theme backgrounds (the window slot is there). Not on the market: its right column of words
-   runs where she stands, so it keeps the light alone. */
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window']) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell))::before {
+   shows theme backgrounds (the window slot is there). Not on the market or the overview: their
+   wide columns of cards and words run where she stands (her face would go under them), so they
+   keep the light alone. */
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window']) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell, .k-ov))::before {
   z-index: -1;
   background: url('assets/standee-day.webp') right var(--ais-r) top calc(100vh - var(--ais-b) - var(--ah)) / var(--aw) var(--ah) no-repeat fixed;
   opacity: var(--ais-art-o, 1);
 }
 
-html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window']) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell))::before {
+html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window']) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell, .k-ov))::before {
   background-image: url('assets/standee-night.webp');
   filter:
     brightness(1.08) saturate(1.06)
@@ -324,12 +325,12 @@ html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-the
     drop-shadow(0 0 12px rgb(100 170 250 / 42%));
 }
 
-html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='object-fit: cover']) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell))::before {
+html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='object-fit: cover']) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell, .k-ov))::before {
   background-image: url('assets/scene-night.webp');
   filter: brightness(1.06) saturate(1.05);
 }
 
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media:not([style*='object-fit: cover'])) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell)) {
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media:not([style*='object-fit: cover'])) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell, .k-ov)) {
   --d: calc(var(--aw) * 1.22);
   --g: calc(var(--d) * 0.62);
   background-image:
@@ -343,7 +344,7 @@ html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-the
   background-attachment: fixed;
 }
 
-html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media:not([style*='object-fit: cover'])) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell)) {
+html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media:not([style*='object-fit: cover'])) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell, .k-ov)) {
   --e: calc(var(--d) * 0.74);
   background-image:
     url('assets/decor/rings-night.svg'),
@@ -357,7 +358,7 @@ html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-the
 }
 
 /* strength 0 hides her, so her decor goes too */
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0;']) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell)) {
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0;']) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell, .k-ov)) {
   background-image: none !important;
 }
 
@@ -599,6 +600,21 @@ html[data-theme='dark'] {
 }
 
 [data-kettu-region='sheet'] .k-mkt-shell > .mk4-rail:not([data-overlay]) {
+  background: color-mix(in srgb, var(--bg-sidebar) 55%, transparent);
+}
+
+/* ================================================================== the overview
+
+   The same for the overview: its page, top bar and stage drop their opaque ground, so the card's
+   light shows behind the overview's own cards (which keep theirs); the review
+   queue is the sidebar's veil, like the market's menu. The dock and the drawer stay solid, being
+   where text is written and read at length. Specific enough to outrank the overview's own
+   stylesheet, which loads after the theme's */
+[data-kettu-region='sheet'] :is(.k-ov, .k-ov-topbar, .k-ov-stage) {
+  background: transparent;
+}
+
+[data-kettu-region='sheet'] .k-ov-queue {
   background: color-mix(in srgb, var(--bg-sidebar) 55%, transparent);
 }
 
