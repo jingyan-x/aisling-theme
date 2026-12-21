@@ -2,7 +2,7 @@
   "id": "aisling",
   "name": "重返未来 · 爱丝琳（Aisling）",
   "author": "私人主题（素材 © Bluepoch）",
-  "version": "0.1.10-b",
+  "version": "0.1.10-c",
   "license": "Private use only; artwork © Bluepoch; fonts OFL-1.1",
   "description": "《重返未来：1999》Reverse:1999 | Aisling 爱丝琳。",
   "about": "《重返未来：1999》爱丝琳。白昼是羊皮纸与青蓝巫师帽，夜是午夜靛紫与日蚀；默认皮肤与夜皮肤分立日夜两侧。\n\n作者常用深色模式，浅色模式未打磨，见谅，有问题反馈/建议十分欢迎在github仓库提issue，或者在kettu微信群找作者反馈。\nhttps://github.com/jingyan-x/aisling-theme/",
@@ -159,9 +159,12 @@
       "from": "raw/batch-01/3161.webp",
       "trim": true,
       "tint": {
-        "light": "#9A7230",
+        "light": "#C69B4A",
         "dark": "#FFDA88",
-        "red": "original"
+        "red-light": { "stroke": "#C5432F", "shadow": "#2E0C09" },
+        "red-dark": "original",
+        "nightmare-light": { "stroke": "#8E2A46", "shadow": "#24102A" },
+        "nightmare-dark": { "stroke": "#A52A4E", "shadow": "#080310" }
       }
     }
   },
@@ -177,7 +180,9 @@
         "src": "assets/standee-day.webp",
         "fit": "contain",
         "position": "right bottom",
-        "opacity": 1
+        "opacity": 1,
+        "overlay": "#000000",
+        "overlayOpacity": 0.6
       }
     },
     "dark": {
@@ -191,7 +196,9 @@
         "src": "assets/scene-night.webp",
         "fit": "cover",
         "position": "right bottom",
-        "opacity": 1
+        "opacity": 1,
+        "overlay": "#000000",
+        "overlayOpacity": 0.6
       }
     }
   },
@@ -294,14 +301,31 @@
       "id": "portrait",
       "type": "range",
       "label": {
-        "zh-CN": "立绘浓度",
-        "en": "Portrait strength"
+        "zh-CN": "立绘浓度 · 浅色",
+        "en": "Portrait strength · light"
       },
       "description": {
-        "zh-CN": "调整右侧立绘的不透明度（会话页和新建会话页等），0 为隐藏。",
-        "en": "Opacity of the portrait on the right (sessions, the new-session page and the like); 0 hides it."
+        "zh-CN": "浅色模式下右侧立绘的不透明度（会话页和新建会话页等），0 为隐藏。",
+        "en": "In light mode, the opacity of the portrait on the right (sessions, the new-session page and the like); 0 hides it."
       },
       "target": "backgrounds.window.opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.6
+    },
+    {
+      "id": "portrait-dark",
+      "type": "range",
+      "label": {
+        "zh-CN": "立绘浓度 · 深色",
+        "en": "Portrait strength · dark"
+      },
+      "description": {
+        "zh-CN": "深色模式下右侧立绘或场景插画的不透明度，0 为隐藏。",
+        "en": "In dark mode, the opacity of the portrait or scene on the right; 0 hides it."
+      },
+      "target": "backgrounds.window.overlayOpacity",
       "min": 0,
       "max": 1,
       "step": 0.05,
@@ -315,16 +339,33 @@
         "en": "Signature colour"
       },
       "description": {
-        "zh-CN": "侧栏底部的手写签名：游戏原版的朱红，或白昼暗金、夜间亮金。",
-        "en": "The handwritten signature at the foot of the sidebar: the game's own vermilion, or gold."
+        "zh-CN": "侧栏底部的手写签名：朱红（夜间为游戏原版）、梦魇绯，或金色。",
+        "en": "The handwritten signature at the foot of the sidebar: vermilion (the game's own by night), nightmare crimson, or gold."
       },
       "default": "red",
       "choices": [
         {
           "value": "red",
           "label": {
-            "zh-CN": "朱红 · 原版",
+            "zh-CN": "朱红",
             "en": "Vermilion (original)"
+          }
+        },
+        {
+          "value": "nightmare",
+          "label": {
+            "zh-CN": "梦魇绯",
+            "en": "Nightmare crimson"
+          },
+          "patch": {
+            "backgrounds": {
+              "sidebar": {
+                "src": "assets/signature-red-dark.webp",
+                "fit": "cover",
+                "position": "center",
+                "opacity": 0.01
+              }
+            }
           }
         },
         {
@@ -336,7 +377,7 @@
           "patch": {
             "backgrounds": {
               "sidebar": {
-                "src": "assets/signature-red.webp",
+                "src": "assets/signature-red-dark.webp",
                 "fit": "contain",
                 "position": "center",
                 "opacity": 0.01

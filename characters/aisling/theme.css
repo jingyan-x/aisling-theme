@@ -90,8 +90,8 @@ html[data-theme='dark'] [data-kettu-region='app'] > * {
   --ais-maxw: 50vw;
 }
 
-/* the portrait strength option sets the window slot's opacity; it is read back here, in steps of
-   0.05, for every picture of her the theme paints. The window slot itself stays hidden */
+/* the portrait strength option (白昼's) sets the window slot's opacity; it is read back here, in
+   steps of 0.05, for every picture of her the theme paints. The window slot itself stays hidden */
 .kettu-theme-bg[data-theme-bg-region='window'] {
   display: none;
 }
@@ -116,6 +116,30 @@ html[data-theme='dark'] [data-kettu-region='app'] > * {
 .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.75']) ~ * { --ais-art-o: 0.75; }
 .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.85']) ~ * { --ais-art-o: 0.85; }
 .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.95']) ~ * { --ais-art-o: 0.95; }
+
+/* 夜 has a strength of its own (a second option), carried by the same slot's overlay, a black veil
+   never seen: the slot is hidden. Its opacity is read the same way; no veil is a strength of 0 */
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay) ~ * { --ais-art-o: 1; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:not(:has(> .kettu-theme-bg__overlay)) ~ * { --ais-art-o: 0; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.1']) ~ * { --ais-art-o: 0.1; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.2']) ~ * { --ais-art-o: 0.2; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.3']) ~ * { --ais-art-o: 0.3; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.4']) ~ * { --ais-art-o: 0.4; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.5']) ~ * { --ais-art-o: 0.5; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.6']) ~ * { --ais-art-o: 0.6; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.7']) ~ * { --ais-art-o: 0.7; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.8']) ~ * { --ais-art-o: 0.8; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.9']) ~ * { --ais-art-o: 0.9; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.05']) ~ * { --ais-art-o: 0.05; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.15']) ~ * { --ais-art-o: 0.15; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.25']) ~ * { --ais-art-o: 0.25; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.35']) ~ * { --ais-art-o: 0.35; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.45']) ~ * { --ais-art-o: 0.45; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.55']) ~ * { --ais-art-o: 0.55; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.65']) ~ * { --ais-art-o: 0.65; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.75']) ~ * { --ais-art-o: 0.75; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.85']) ~ * { --ais-art-o: 0.85; }
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__overlay[style*='opacity: 0.95']) ~ * { --ais-art-o: 0.95; }
 
 /* the stage spans the thread and the composer row: the thread's background layer is pinned to the
    session stage (made its containing block) instead of the thread alone; the composer stays above */
@@ -515,8 +539,9 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .ke
   background-size: var(--d) var(--d), var(--e) var(--e), var(--d) var(--d);
 }
 
-/* strength 0 hides her, so her decor goes too */
-.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0;']) ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::before {
+/* strength 0 hides her, so her decor goes too (by night, strength 0 is the missing veil) */
+html:not([data-theme='dark']) .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0;']) ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::before,
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:not(:has(> .kettu-theme-bg__overlay)) ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::before {
   background-image: none !important;
 }
 
@@ -714,14 +739,14 @@ html[data-theme='dark'] [data-kettu-region='sidebar'] {
   background-image: none;
 }
 
-/* the signature, centred as the sidebar narrows. The 签名颜色 option picks the game's own
-   vermilion (the default) or gold; the gold choice gives the sidebar a background slot of its own,
-   never shown, which is how it is told (options leave no mark on the page). Each colour has its
-   own light in each mode:
-     朱红 · 白昼  ink on the parchment, a faint warm bloom round the strokes
-     朱红 · 夜    lifted a little, with an ember glow so it does not sink into the night
-     金 · 白昼    dark gold, a thin paper highlight under the strokes like gilt, a faint gold bloom
-     金 · 夜      bright gold with a soft halo */
+/* the signature, centred as the sidebar narrows. The 签名颜色 option picks its ink; every choice
+   but the default gives the sidebar a background slot of its own, never shown, whose fit tells
+   which (options leave no mark on the page). Every ink keeps the soft shadow the handwriting has
+   under its strokes, in a deep shade of its own family (gold: in gold):
+     朱红    (no slot)  白昼 a vermilion a notch deeper than the game's; 夜 the game's own
+     梦魇绯  cover      白昼 a rose crimson, violet-black shadow; 夜 a brighter crimson, the same
+     金      contain    白昼 a warm bright gold with a faint bloom; 夜 bright gold, as it is
+   By day each is pressed into the paper (a thin highlight under the strokes); by night none glows */
 [data-kettu-region='sidebar'] > .kettu-theme-bg[data-theme-bg-region='sidebar'] {
   display: none;
 }
@@ -736,29 +761,33 @@ html[data-theme='dark'] [data-kettu-region='sidebar'] {
   aspect-ratio: 13 / 11;
   translate: -50% 0;
   pointer-events: none;
-  background: url('assets/signature-red.webp') 50% 54% / 76% auto no-repeat;
-  opacity: 0.96;
-  filter: drop-shadow(0 0 6px rgb(226 110 80 / 18%));
+  background: url('assets/signature-red-light.webp') 50% 54% / 76% auto no-repeat;
+  filter: drop-shadow(0 1px 0 rgb(255 252 242 / 80%));
 }
 
 html[data-theme='dark'] [data-kettu-region='sidebar']::after {
-  opacity: 0.95;
-  filter:
-    brightness(1.18) saturate(1.08)
-    drop-shadow(0 0 3px rgb(255 120 90 / 50%))
-    drop-shadow(0 0 12px rgb(240 80 60 / 36%));
+  background-image: url('assets/signature-red-dark.webp');
+  filter: none;
 }
 
-[data-kettu-region='sidebar']:has(> .kettu-theme-bg[data-theme-bg-region='sidebar'])::after {
+[data-kettu-region='sidebar']:has(> .kettu-theme-bg[data-theme-bg-region='sidebar'] > .kettu-theme-bg__media[style*='object-fit: cover'])::after {
+  background-image: url('assets/signature-nightmare-light.webp');
+}
+
+html[data-theme='dark'] [data-kettu-region='sidebar']:has(> .kettu-theme-bg[data-theme-bg-region='sidebar'] > .kettu-theme-bg__media[style*='object-fit: cover'])::after {
+  background-image: url('assets/signature-nightmare-dark.webp');
+}
+
+[data-kettu-region='sidebar']:has(> .kettu-theme-bg[data-theme-bg-region='sidebar'] > .kettu-theme-bg__media[style*='object-fit: contain'])::after {
   background-image: url('assets/signature-light.webp');
-  opacity: 0.76;
+  opacity: 0.9;
   filter: drop-shadow(0 1px 0 rgb(255 252 242 / 85%)) drop-shadow(0 0 6px rgb(214 172 92 / 18%));
 }
 
-html[data-theme='dark'] [data-kettu-region='sidebar']:has(> .kettu-theme-bg[data-theme-bg-region='sidebar'])::after {
+html[data-theme='dark'] [data-kettu-region='sidebar']:has(> .kettu-theme-bg[data-theme-bg-region='sidebar'] > .kettu-theme-bg__media[style*='object-fit: contain'])::after {
   background-image: url('assets/signature-dark.webp');
   opacity: 1;
-  filter: drop-shadow(0 0 8px rgb(255 214 130 / 28%));
+  filter: none;
 }
 
 @media (max-height: 760px) {

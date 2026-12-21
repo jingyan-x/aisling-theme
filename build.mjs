@@ -294,6 +294,20 @@ function codeTheme(p, mode) {
 const src = (rel) => path.join(ROOT, rel);
 const webp = (img) => img.webp({ quality: 88, alphaQuality: 92, effort: 6, smartSubsample: true });
 
+// a fixed (seeded) fine grain and slow blotches, for worn ink
+async function inkWear(W, H) {
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const g = Buffer.alloc(W * H);
+  for (let i = 0; i < g.length; i++) g[i] = Math.round(rnd() * 255);
+  const grain = await sharp(g, { raw: { width: W, height: H, channels: 1 } }).blur(0.7).raw().toBuffer();
+  const w0 = Math.ceil(W / 24), h0 = Math.ceil(H / 24);
+  const b = Buffer.alloc(w0 * h0);
+  for (let i = 0; i < b.length; i++) b[i] = Math.round(rnd() * 255);
+  const wash = await sharp(b, { raw: { width: w0, height: h0, channels: 1 } }).resize(W, H, { kernel: "cubic" }).blur(6).raw().toBuffer();
+  return { grain, wash };
+}
+
 async function processArt(name, r) {
   let img = sharp(src(r.from)).ensureAlpha();
   if (r.crop) {
@@ -369,17 +383,24 @@ async function processArt(name, r) {
     const a = await sharp(buf).extractChannel(3).raw().toBuffer();
     for (const [mode, color] of Object.entries(r.tint)) {
       const file = `assets/${name}-${mode}.webp`;
-      // "original" keeps the artwork's own colours for that mode, less any dark shadow baked in
-      // under the strokes (near-black pixels fade out by how dark they are)
       if (color === "original") {
+        // the artwork as it is, its own colours and the shadow baked in under the strokes
+        await webp(sharp(buf)).toFile(path.join(out, file));
+      } else if (typeof color === "object") {
+        // two tones: the strokes in one colour (or the artwork's own, darkened by keepTone), the
+        // shadow baked in under them (its low-alpha near-black pixels, told by how dark they are)
+        // in another; age wears the ink with a fixed grain and slow blotches
         const px = await sharp(buf).ensureAlpha().raw().toBuffer();
-        for (let i = 0; i < px.length; i += 4) {
-          const lum = Math.max(px[i], px[i + 1], px[i + 2]);
-          px[i + 3] = Math.round(px[i + 3] * Math.min(1, Math.max(0, (lum - 40) / 130)));
+        const S = color.stroke && toRgb(color.stroke), D = toRgb(color.shadow);
+        const wear = color.age ? await inkWear(W, H) : null;
+        for (let p = 0, i = 0; i < px.length; i += 4, p++) {
+          const w = Math.min(1, Math.max(0, (Math.max(px[i], px[i + 1], px[i + 2]) - 40) / 130));
+          const c = S ?? [px[i] * color.keepTone, px[i + 1] * color.keepTone, px[i + 2] * color.keepTone];
+          for (let k = 0; k < 3; k++) px[i + k] = Math.round(D[k] + (c[k] - D[k]) * w);
+          if (wear) px[i + 3] = Math.round(px[i + 3] * (1 - color.age * (0.22 * wear.grain[p] / 255 + 0.28 * (wear.wash[p] / 255) * w)));
         }
         await webp(sharp(px, { raw: { width: W, height: H, channels: 4 } })).toFile(path.join(out, file));
-      }
-      else {
+      } else {
         const [R, G, B] = toRgb(color);
         await webp(sharp({ create: { width: W, height: H, channels: 3, background: { r: R, g: G, b: B } } }).joinChannel(a, { raw: { width: W, height: H, channels: 1 } })).toFile(path.join(out, file));
       }
