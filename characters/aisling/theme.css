@@ -714,7 +714,18 @@ html[data-theme='dark'] [data-kettu-region='sidebar'] {
   background-image: none;
 }
 
-/* Keep the signature centered as the sidebar narrows. */
+/* the signature, centred as the sidebar narrows. The 签名颜色 option picks the game's own
+   vermilion (the default) or gold; the gold choice gives the sidebar a background slot of its own,
+   never shown, which is how it is told (options leave no mark on the page). Each colour has its
+   own light in each mode:
+     朱红 · 白昼  ink on the parchment, a faint warm bloom round the strokes
+     朱红 · 夜    lifted a little, with an ember glow so it does not sink into the night
+     金 · 白昼    dark gold, a thin paper highlight under the strokes like gilt, a faint gold bloom
+     金 · 夜      bright gold with a soft halo */
+[data-kettu-region='sidebar'] > .kettu-theme-bg[data-theme-bg-region='sidebar'] {
+  display: none;
+}
+
 [data-kettu-region='sidebar']::after {
   content: '';
   position: absolute;
@@ -725,13 +736,29 @@ html[data-theme='dark'] [data-kettu-region='sidebar'] {
   aspect-ratio: 13 / 11;
   translate: -50% 0;
   pointer-events: none;
-  background: url('assets/signature-light.webp') 50% 54% / 76% auto no-repeat;
-  opacity: 0.85;
+  background: url('assets/signature-red.webp') 50% 54% / 76% auto no-repeat;
+  opacity: 0.96;
+  filter: drop-shadow(0 0 6px rgb(226 110 80 / 18%));
 }
 
 html[data-theme='dark'] [data-kettu-region='sidebar']::after {
+  opacity: 0.95;
+  filter:
+    brightness(1.18) saturate(1.08)
+    drop-shadow(0 0 3px rgb(255 120 90 / 50%))
+    drop-shadow(0 0 12px rgb(240 80 60 / 36%));
+}
+
+[data-kettu-region='sidebar']:has(> .kettu-theme-bg[data-theme-bg-region='sidebar'])::after {
+  background-image: url('assets/signature-light.webp');
+  opacity: 0.76;
+  filter: drop-shadow(0 1px 0 rgb(255 252 242 / 85%)) drop-shadow(0 0 6px rgb(214 172 92 / 18%));
+}
+
+html[data-theme='dark'] [data-kettu-region='sidebar']:has(> .kettu-theme-bg[data-theme-bg-region='sidebar'])::after {
   background-image: url('assets/signature-dark.webp');
   opacity: 1;
+  filter: drop-shadow(0 0 8px rgb(255 214 130 / 28%));
 }
 
 @media (max-height: 760px) {

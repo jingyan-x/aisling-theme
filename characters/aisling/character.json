@@ -2,7 +2,7 @@
   "id": "aisling",
   "name": "重返未来 · 爱丝琳（Aisling）",
   "author": "私人主题（素材 © Bluepoch）",
-  "version": "0.1.10-a",
+  "version": "0.1.10-b",
   "license": "Private use only; artwork © Bluepoch; fonts OFL-1.1",
   "description": "《重返未来：1999》Reverse:1999 | Aisling 爱丝琳。",
   "about": "《重返未来：1999》爱丝琳。白昼是羊皮纸与青蓝巫师帽，夜是午夜靛紫与日蚀；默认皮肤与夜皮肤分立日夜两侧。\n\n作者常用深色模式，浅色模式未打磨，见谅，有问题反馈/建议十分欢迎在github仓库提issue，或者在kettu微信群找作者反馈。\nhttps://github.com/jingyan-x/aisling-theme/",
@@ -159,8 +159,9 @@
       "from": "raw/batch-01/3161.webp",
       "trim": true,
       "tint": {
-        "light": "original",
-        "dark": "#FFDA88"
+        "light": "#9A7230",
+        "dark": "#FFDA88",
+        "red": "original"
       }
     }
   },
@@ -305,6 +306,45 @@
       "max": 1,
       "step": 0.05,
       "default": 0.6
+    },
+    {
+      "id": "signature",
+      "type": "choice",
+      "label": {
+        "zh-CN": "签名颜色",
+        "en": "Signature colour"
+      },
+      "description": {
+        "zh-CN": "侧栏底部的手写签名：游戏原版的朱红，或白昼暗金、夜间亮金。",
+        "en": "The handwritten signature at the foot of the sidebar: the game's own vermilion, or gold."
+      },
+      "default": "red",
+      "choices": [
+        {
+          "value": "red",
+          "label": {
+            "zh-CN": "朱红 · 原版",
+            "en": "Vermilion (original)"
+          }
+        },
+        {
+          "value": "gold",
+          "label": {
+            "zh-CN": "金色",
+            "en": "Gold"
+          },
+          "patch": {
+            "backgrounds": {
+              "sidebar": {
+                "src": "assets/signature-red.webp",
+                "fit": "contain",
+                "position": "center",
+                "opacity": 0.01
+              }
+            }
+          }
+        }
+      ]
     },
     {
       "id": "typography",

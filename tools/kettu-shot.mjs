@@ -8,6 +8,7 @@
 // <out-prefix>-<name>/NNNN-<ms>.jpg) | {"trace":"name","ms":1500,"during":[steps…]} (a DevTools
 // performance trace, to <out-prefix>-<name>.json) | {"session":true} (opens the conversation copied
 // in with KETTU_SHOT_SESSION, see below). Screenshots go to <out-prefix>-<name>.png.
+// KETTU_SHOT_ZOOM sets the zoom, KETTU_SHOT_OPTIONS the theme options (JSON, as Kettu stores them).
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -27,6 +28,11 @@ fs.writeFileSync(path.join(ud, "settings.json"), JSON.stringify({
   agents: { "claude-code": { enabled: true } },
   appearance: { theme: mode, colorTheme: slug, reduceMotion: "never", zoom: Number(process.env.KETTU_SHOT_ZOOM ?? 1) },
 }));
+// KETTU_SHOT_OPTIONS='{"signature":"gold"}': the theme's options, as Kettu stores them
+if (process.env.KETTU_SHOT_OPTIONS) {
+  fs.mkdirSync(path.join(ud, "theme-tweaks", slug), { recursive: true });
+  fs.writeFileSync(path.join(ud, "theme-tweaks", slug, "tweak.json"), JSON.stringify({ version: 1, options: JSON.parse(process.env.KETTU_SHOT_OPTIONS) }));
+}
 // one throwaway project, so a session can be started in it
 const proj = path.join(ud, "proj");
 fs.mkdirSync(proj, { recursive: true });

@@ -369,8 +369,16 @@ async function processArt(name, r) {
     const a = await sharp(buf).extractChannel(3).raw().toBuffer();
     for (const [mode, color] of Object.entries(r.tint)) {
       const file = `assets/${name}-${mode}.webp`;
-      // "original" keeps the artwork's own colours for that mode
-      if (color === "original") await webp(sharp(buf)).toFile(path.join(out, file));
+      // "original" keeps the artwork's own colours for that mode, less any dark shadow baked in
+      // under the strokes (near-black pixels fade out by how dark they are)
+      if (color === "original") {
+        const px = await sharp(buf).ensureAlpha().raw().toBuffer();
+        for (let i = 0; i < px.length; i += 4) {
+          const lum = Math.max(px[i], px[i + 1], px[i + 2]);
+          px[i + 3] = Math.round(px[i + 3] * Math.min(1, Math.max(0, (lum - 40) / 130)));
+        }
+        await webp(sharp(px, { raw: { width: W, height: H, channels: 4 } })).toFile(path.join(out, file));
+      }
       else {
         const [R, G, B] = toRgb(color);
         await webp(sharp({ create: { width: W, height: H, channels: 3, background: { r: R, g: G, b: B } } }).joinChannel(a, { raw: { width: W, height: H, channels: 1 } })).toFile(path.join(out, file));
