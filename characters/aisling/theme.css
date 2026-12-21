@@ -54,8 +54,9 @@ html[data-theme='dark'] [data-kettu-region='sheet']::after {
      --aw / --ah        the picture's size: from just under the top bar to the window's foot, at
                         its own ratio, no wider than --ais-maxw
      --fx / --fy        her face, from the window's right and top edges (for the decor)
-   Kept on the pane area, so everything that shows her (below) shares one set. */
-.kettu-pane-area {
+   Kept on the app, so everything that shows her (the session and the pages without one) shares
+   one set. */
+[data-kettu-region='app'] {
   --ais-ratio: 0.66;
   --ais-hx: 0.56;
   --ais-hy: 0.19;
@@ -69,18 +70,47 @@ html[data-theme='dark'] [data-kettu-region='sheet']::after {
   --fy: calc(100vh - var(--ais-b) - var(--ah) + var(--ah) * var(--ais-hy));
 }
 
-html[data-theme='dark'] .kettu-pane-area {
+html[data-theme='dark'] [data-kettu-region='app'] {
   --ais-ratio: 0.584;
   --ais-hx: 0.53;
 }
 
 /* 夜 · 回眸: the option sets this picture with fit: cover, which is how it is told apart (Kettu may
-   hand the <img> a data: URL instead of the file's name) */
+   hand the <img> a data: URL instead of the file's name). The window's background slot carries the
+   same picture, never shown, so that pages without a session can tell too */
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='object-fit: cover']),
 .kettu-pane-area:has(.kettu-theme-bg__media[style*='object-fit: cover']) {
   --ais-ratio: 0.864;
   --ais-r: 8px;
   --ais-maxw: 50vw;
 }
+
+/* the portrait strength option sets the window slot's opacity; it is read back here, in steps of
+   0.05, for every picture of her the theme paints. The window slot itself stays hidden */
+.kettu-theme-bg[data-theme-bg-region='window'] {
+  display: none;
+}
+
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0;']) { --ais-art-o: 0; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.1']) { --ais-art-o: 0.1; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.2']) { --ais-art-o: 0.2; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.3']) { --ais-art-o: 0.3; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.4']) { --ais-art-o: 0.4; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.5']) { --ais-art-o: 0.5; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.6']) { --ais-art-o: 0.6; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.7']) { --ais-art-o: 0.7; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.8']) { --ais-art-o: 0.8; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.9']) { --ais-art-o: 0.9; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.05']) { --ais-art-o: 0.05; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.15']) { --ais-art-o: 0.15; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.25']) { --ais-art-o: 0.25; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.35']) { --ais-art-o: 0.35; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.45']) { --ais-art-o: 0.45; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.55']) { --ais-art-o: 0.55; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.65']) { --ais-art-o: 0.65; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.75']) { --ais-art-o: 0.75; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.85']) { --ais-art-o: 0.85; }
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.95']) { --ais-art-o: 0.95; }
 
 /* the stage spans the thread and the composer row: the thread's background layer is pinned to the
    session stage (made its containing block) instead of the thread alone; the composer stays above */
@@ -124,13 +154,14 @@ html[data-theme='dark'] .kettu-pane-area:has(.kettu-theme-bg__media[style*='obje
   background-image: url('assets/scene-night.webp');
 }
 
-/* the session's <img> fills the stage and moves its own picture out of view; Kettu's opacity (the
-   portrait option) still applies, being set on the <img> */
+/* the session's <img> fills the stage and moves its own picture out of view; it takes the portrait
+   strength read off the window slot */
 .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-theme-bg__media {
   inset: 0;
   width: 100%;
   height: 100%;
   object-position: -400vw 0 !important;
+  opacity: var(--ais-art-o, 1) !important;
 }
 
 /* 夜: the black coat would sink into the night, so a cold rim light and a little lift */
@@ -258,6 +289,7 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-
   position: absolute;
   inset: 0;
   pointer-events: none;
+  opacity: min(1, calc(var(--ais-art-o, 1) * 100));
   background:
     url('assets/decor/rings-day.svg') right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2) / var(--d) var(--d) no-repeat fixed,
     radial-gradient(closest-side, rgb(255 253 246 / 90%), rgb(220 234 230 / 55%) 45%, transparent 100%) right calc(var(--fx) - var(--g) / 2) top calc(var(--fy) - var(--g) / 2) / var(--g) var(--g) no-repeat fixed;
@@ -271,6 +303,64 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread']:has(> .ke
     radial-gradient(closest-side, rgb(140 120 210 / 32%), transparent 100%) right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2) / var(--d) var(--d) no-repeat fixed;
 }
 
+/* ------------------------------------------------------------------ pages without a session
+
+   The new-session page and the like show her too, in the same place: on the card's ::before, under
+   the page (the card is an isolated stack, so -1 keeps her over its ground and under the ambient
+   light, as in the session), and her decor on the card's own ground beneath her. Only while Kettu
+   shows theme backgrounds (the window slot is there). Not on the market: its right column of words
+   runs where she stands, so it keeps the light alone. */
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window']) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell))::before {
+  z-index: -1;
+  background: url('assets/standee-day.webp') right var(--ais-r) top calc(100vh - var(--ais-b) - var(--ah)) / var(--aw) var(--ah) no-repeat fixed;
+  opacity: var(--ais-art-o, 1);
+}
+
+html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window']) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell))::before {
+  background-image: url('assets/standee-night.webp');
+  filter:
+    brightness(1.08) saturate(1.06)
+    drop-shadow(0 0 1.2px rgb(186 244 255 / 85%))
+    drop-shadow(0 0 12px rgb(100 170 250 / 42%));
+}
+
+html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='object-fit: cover']) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell))::before {
+  background-image: url('assets/scene-night.webp');
+  filter: brightness(1.06) saturate(1.05);
+}
+
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media:not([style*='object-fit: cover'])) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell)) {
+  --d: calc(var(--aw) * 1.22);
+  --g: calc(var(--d) * 0.62);
+  background-image:
+    url('assets/decor/rings-day.svg'),
+    radial-gradient(closest-side, rgb(255 253 246 / 90%), rgb(220 234 230 / 55%) 45%, transparent 100%);
+  background-position:
+    right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2),
+    right calc(var(--fx) - var(--g) / 2) top calc(var(--fy) - var(--g) / 2);
+  background-size: var(--d) var(--d), var(--g) var(--g);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media:not([style*='object-fit: cover'])) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell)) {
+  --e: calc(var(--d) * 0.74);
+  background-image:
+    url('assets/decor/rings-night.svg'),
+    url('assets/decor/eclipse-night.svg'),
+    radial-gradient(closest-side, rgb(140 120 210 / 32%), transparent 100%);
+  background-position:
+    right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2),
+    right calc(var(--fx) - var(--e) / 2) top calc(var(--fy) - var(--e) / 2),
+    right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2);
+  background-size: var(--d) var(--d), var(--e) var(--e), var(--d) var(--d);
+}
+
+/* strength 0 hides her, so her decor goes too */
+[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0;']) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'], .k-mkt-shell)) {
+  background-image: none !important;
+}
+
 /* ------------------------------------------------------------------ small windows
 
    the text gets all of it. Measured on the window, not the session, so opening the side panel
@@ -281,7 +371,12 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread']:has(> .ke
     display: none;
   }
 
-  .kettu-pane-area > [data-panel] {
+  .kettu-pane-area > [data-panel],
+  [data-kettu-region='sheet'] {
+    background-image: none !important;
+  }
+
+  [data-kettu-region='sheet']::before {
     background-image: none !important;
   }
 }
@@ -491,6 +586,19 @@ html[data-theme='dark'] [data-kettu-region='sidebar']::after {
    text Kettu lays on fills (--on-fill, white by default) becomes a dark ink */
 html[data-theme='dark'] {
   --on-fill: #17142B;
+}
+
+/* ================================================================== the market
+
+   Kettu's market lays its own opaque ground over the card and a lighter frame under its menu; the
+   ground goes so the card's light shows, and the menu is a veil of the sidebar's ink, so it reads
+   as the sidebar carried into the card */
+.k-mkt-shell {
+  background: transparent;
+}
+
+.k-mkt-shell > .mk4-rail:not([data-overlay]) {
+  background: color-mix(in srgb, var(--bg-sidebar) 55%, transparent);
 }
 
 /* ================================================================== composer */

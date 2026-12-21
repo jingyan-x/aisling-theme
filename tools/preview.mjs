@@ -78,9 +78,30 @@ addEventListener('load', () => {
     return `<div class="kc-rail"><div class="kc-empty"><div class="kc-empty__title">✳ 问 Claude Code 一句</div><ul class="kc-empty__lines"><li>看得到这个会话到现在的全部对话，连正在跑的这一轮，只缺还在写的那条回复</li><li>不打断它，问答也不进对话</li><li>不用工具；要查文件、跑命令，请在主对话里说</li><li>用这个会话的额度，和主会话共用缓存</li></ul></div><div class="kc-box">问点什么…</div></div>`;
   return `<div class="kp-body ui-as-panel__body panel-empty"><b>在侧边面板里打开</b><p>会话旁边打开的东西都排在一排标签里，智能体打开的也在这里。</p><div role="menu" data-surface-list="s1"><div>终端<small>T</small></div><div>网页<small>P</small></div><div>文件<small>F</small></div><div>Git<small>G</small></div><div>产物<small>A</small></div><div>侧聊<small>Ctrl+/</small></div></div></div>`;
 };
+const otherPage = (s) => {
+  const rows = [["Linear", "Find and manage issues, projects, and documents"], ["性能优化", "先测出能重复的基线，用分析工具找出真正慢的地方"], ["Claude API", "Reference for the Claude API / Anthropic SDK"], ["Playwright", "Playwright Tools for MCP"], ["故障调查", "收集证据，找到并证明根因交你审阅"], ["Dispatching parallel agents", "Use when facing 2+ independent tasks"]];
+  if (s.page === "launch")
+    return `<div data-kettu-region="sheet" class="h-full"><div class="launch">
+      <h1>新的一周，先做什么？</h1>
+      <div class="kettu-composer" data-kettu-region="composer"><div class="ui-ccc"><div class="ui-ccc__body"><div class="ui-ccc__write">描述一个任务…
+        <div class="ui-ccc__tools">＋ · Opus High<span data-kettu-slot="composer-send">↑</span></div></div></div></div></div>
+      <div class="recent"><small>接着上次继续</small>
+        <div>查找往期离散数学作业记录<span>8 小时前完成</span><span>无项目</span></div>
+        <div>接手并完成 Claude Code 未完任务<span>8 小时前完成</span><span>Theme</span></div>
+        <div>Oracle Cloud 脚本部署协助<span>9 小时前完成</span><span>无项目</span></div></div>
+    </div></div>`;
+  return `<div data-kettu-region="sheet" class="h-full"><div class="k-mkt-shell" data-rail-mode="docked">
+    <nav class="mk4-rail"><b>市场</b><div class="srch">搜索</div>${["发现", "插件", "技能", "MCP 服务器", "工作流", "外观"].map((t, i) => `<div class="it"${i ? "" : " aria-current"}>${t}</div>`).join("")}<div style="height:14px"></div>${["已安装", "更新", "Kettu 内置能力"].map((t) => `<div class="it">${t}</div>`).join("")}</nav>
+    <div class="k-mkt-scroll"><div class="k-mkt-page"><h1>发现</h1><small style="color:var(--text-secondary)">装到 这台电脑，它上面的所有智能体都能用。</small>
+      <h3>精选</h3><div class="mx-feat">${["GitHub", "测试先行开发", "Telegram Bot 渠道"].map((t) => `<div><i></i><p>${t}</p><small>Kettu · 官方</small><small>一次登录，所有智能体共用。</small></div>`).join("")}</div>
+      <h3>开发</h3><div class="mx-rows">${rows.map(([t, d]) => `<div><i></i><p>${t}<small>${d}</small></p><em>安装</em></div>`).join("")}</div>
+    </div></div></div></div>`;
+};
+
 const page = (s) => {
   const v = theme[s.mode];
   const bg = s.art ?? v.backgrounds.thread.src;
+  const wbg = s.art ?? v.backgrounds.window?.src ?? bg;
   return `<!doctype html>
 <html lang="zh-CN" data-theme="${s.mode === "dark" ? "dark" : "light"}" data-installed-theme>
 <head><meta charset="utf-8">
@@ -119,6 +140,32 @@ body { background: var(--bg-sidebar); color: var(--text-primary); font: 14px/1.5
 .ks-session-stage__main { display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
 .ks-session-stage__body { position: relative; display: flex; flex: 1; flex-direction: column; min-height: 0; }
 [data-kettu-region='thread'] { position: relative; isolation: isolate; flex: 1; min-height: 0; }
+[data-kettu-region='sheet']::before { content: ''; position: absolute; inset: 0; pointer-events: none; }
+.launch { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 12vh; }
+.launch h1 { font-size: 24px; font-weight: 600; margin: 0 0 24px; }
+.launch .kettu-composer { width: min(580px, 100% - 48px); }
+.recent { width: min(540px, 100% - 64px); margin-top: 48px; font-size: 13px; color: var(--text-primary); }
+.recent small { color: var(--text-tertiary); display: block; margin-bottom: 10px; }
+.recent div { display: grid; grid-template-columns: 1fr 120px 60px; height: 32px; align-items: center; }
+.recent span { color: var(--text-tertiary); font-size: 11.5px; text-align: right; }
+.k-mkt-shell { --frame: var(--bg-hover); --line: var(--border-subtle); background: var(--bg-app); min-width: 0; height: 100%; display: flex; position: relative; overflow: hidden; }
+.mk4-rail { z-index: 1; background: var(--frame); width: 224px; height: 100%; box-shadow: inset -.5px 0 0 var(--line); flex-direction: column; flex: none; padding: 16px 10px 12px 12px; display: flex; position: relative; overflow: hidden; font-size: 13px; }
+.mk4-rail b { font-size: 14px; margin: 4px 6px 14px; }
+.mk4-rail .srch { height: 30px; border-radius: 8px; background: var(--bg-surface); color: var(--text-tertiary); padding: 0 10px; display: flex; align-items: center; margin-bottom: 10px; }
+.mk4-rail .it { height: 30px; display: flex; align-items: center; padding: 0 8px; border-radius: var(--sidebar-item-radius); color: var(--sidebar-item-fg); }
+.mk4-rail .it[aria-current] { background: var(--bg-selected); color: var(--text-primary); font-weight: 500; }
+.k-mkt-scroll { flex: 1; min-width: 0; height: 100%; overflow-y: auto; scrollbar-gutter: stable; }
+.k-mkt-page { width: min(888px, 100% - 88px); margin: 0 auto; padding: 30px 0 72px; }
+.k-mkt-page h1 { font-size: 22px; margin: 0 0 4px; }
+.k-mkt-page h3 { font-size: 15px; margin: 28px 0 12px; }
+.mx-feat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.mx-feat > div { border: 1px solid var(--border-subtle); background: var(--bg-raised); border-radius: 14px; height: 230px; overflow: hidden; }
+.mx-feat > div > i { display: block; height: 72px; background: var(--bg-subtle); }
+.mx-feat > div > p { margin: 40px 14px 0; font-weight: 600; } .mx-feat small { display: block; margin: 6px 14px; color: var(--text-secondary); font-size: 12.5px; }
+.mx-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 40px; }
+.mx-rows > div { display: grid; grid-template-columns: 40px 1fr auto; gap: 14px; align-items: center; height: 68px; border-bottom: 1px solid var(--border-subtle); }
+.mx-rows i { width: 40px; height: 40px; border-radius: 10px; background: #2bb5a0; } .mx-rows p { margin: 0; font-weight: 550; } .mx-rows small { color: var(--text-secondary); display: block; font-weight: 400; font-size: 12.5px; }
+.mx-rows em { font-style: normal; font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 8px; background: var(--bg-surface); }
 .kettu-theme-bg { z-index: -1; pointer-events: none; border-radius: inherit; position: absolute; inset: 0; overflow: hidden; }
 .kettu-theme-bg__media { pointer-events: none; width: 100%; height: 100%; position: absolute; inset: 0; display: block; }
 .scroller { position: absolute; inset: 0; overflow: hidden; }
@@ -197,6 +244,8 @@ html[data-theme="dark"] .cm-gutters { background: #333338; color: #ccc; }
 <link rel="stylesheet" href="/theme.css">${s.css ? `<style>${s.css}</style>` : ""}
 </head>
 <body>
+<div data-kettu-region="app">
+<div class="kettu-theme-bg" data-theme-bg-region="window" aria-hidden="true"><img class="kettu-theme-bg__media" src="/${wbg}" alt="" style="opacity: ${s.opacity ?? 1}; object-fit: ${s.fit ?? (/scene/.test(wbg) ? "cover" : "contain")}; object-position: right bottom;"></div>
 <div class="ui-as ui-as-app" data-panel="${s.panel ? "open" : "closed"}" style="--panel-w: ${s.panelW ?? 360}px">
   <aside class="ui-as-side" data-kettu-region="sidebar">
     <div class="side-head"><img src="/${v.icons.app}" alt="">Kettu</div>
@@ -213,7 +262,7 @@ html[data-theme="dark"] .cm-gutters { background: #333338; color: #ccc; }
     <div data-kettu-slot="sidebar-item">初始化主题项目 <small>周一</small></div>
     <div class="side-foot">⚙ 设置</div>
   </aside>
-  <main class="ui-as-main">
+  <main class="ui-as-main">${s.page ? otherPage(s) : `
   <div class="kettu-pane-area relative"><div id="content" data-panel><div class="min-w-0 rp-inner"><div class="kp-main-col"><div class="kp-main-col__body">
     <div data-kettu-region="sheet">
       <div class="ks-session">
@@ -259,7 +308,9 @@ html[data-theme="dark"] .cm-gutters { background: #333338; color: #ccc; }
   </div></div></div>${s.glide ? `<span class="kp-glide-wing-clip" style="--glide-w: ${s.glide}px"><span class="kp-glide-wing"></span></span>` : ""}</div>
   ${s.panel ? `<div class="kp-resizer"></div><div data-panel style="flex: none; width: ${s.panelW ?? 360}px"><div class="min-w-0 rp-inner"><div class="kp-pane" data-kettu-region="side-panel" data-side-panel="s1" data-pane="${s.pane ?? "surfaces"}"><header class="kp-head">⤢ ◫</header>${paneBody(s)}</div></div></div>` : ""}
   </div>
+`}
   </main>
+</div>
 </div>
 </body></html>`;
 };
