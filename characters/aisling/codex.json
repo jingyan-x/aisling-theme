@@ -11,6 +11,6 @@
     "code": "\"JetBrains Mono\", \"Cascadia Mono\", Consolas, monospace",
     "content": "\"Plus Jakarta Sans\", \"Microsoft YaHei UI\", system-ui, sans-serif"
   },
-  "version": "0.1.8-a",
+  "version": "0.1.8-b",
   "typography": "claude-sans"
 }
