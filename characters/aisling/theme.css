@@ -225,18 +225,49 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-
 .kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > [data-panel]:not(#content) {
   position: relative;
   z-index: 2;
-  animation: ais-glide-open-panel calc(0.42s * var(--motion-scale, 1)) both;
 }
 
-/* Kettu's own slide eases out hard (most of the way in the first tenth of a second) and the column
-   keeps pace with it; where the slide is ours, both take an even curve that reads as a slide */
-.kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > #content .kp-main-col,
-.kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > [data-panel]:not(#content) {
+/* opening, the panel's slot holds still and keeps her picture (a moving box cannot hold a picture
+   fixed to the window); the panel itself slides and fades in over her, so she is covered by the
+   poster rather than first by a flat card. Kettu's slide of the slot (a short one when the board
+   gives way to the panel) moves to the panel, which reads Kettu's measures again */
+html .kettu-pane-area[data-glide='open'][data-glide-ready] > [data-panel]:not(#content) {
+  animation: none;
+  transform: none;
+}
+
+.kettu-pane-area > [data-panel]:not(#content) * {
+  --kp-glide-open-x: inherit;
+}
+
+html .kettu-pane-area[data-glide='open'][data-glide-ready='split'] > [data-panel]:not(#content) .kp-pane {
+  will-change: transform, opacity;
+  animation:
+    kp-glide-open-panel calc(0.42s * var(--motion-scale, 1)) var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both,
+    kp-glide-open-fade var(--duration-lg, 0.26s) ease both;
+}
+
+/* where Kettu only fades the panel in, it slides in from the edge too; Kettu's own slide eases out
+   hard (most of the way in the first tenth of a second), so here the panel and the column take an
+   even curve that reads as a slide */
+html .kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > [data-panel]:not(#content) .kp-pane {
+  will-change: transform, opacity;
+  animation:
+    ais-glide-open-panel calc(0.42s * var(--motion-scale, 1)) cubic-bezier(0.4, 0, 0.2, 1) both,
+    kp-glide-open-fade var(--duration-slow, 0.22s) ease both;
+}
+
+.kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > #content .kp-main-col {
   animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* a moving box cannot hold a picture fixed to the window: while it slides it is plain card */
-.kettu-pane-area[data-glide] > [data-panel]:not(#content) {
+/* closing, Kettu slides the slot out and fades the panel away within its first half, which left a
+   flat card sweeping across her; the panel stays whole and slides out, uncovering her as it goes */
+html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > [data-panel]:not(#content) .kp-pane {
+  animation: none;
+}
+
+.kettu-pane-area[data-glide='close'] > [data-panel]:not(#content) {
   background-image: none !important;
 }
 
@@ -249,6 +280,18 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-
 
 .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .kp-main-col {
   animation: ais-glide-close-col calc(0.42s * var(--motion-scale, 1)) var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+/* the floating board sits on the column's right edge, so while the column follows the panel it
+   was dragged across the session, against its own slide; it steps out of the way at once and comes
+   back where it belongs once the panel has settled */
+.kettu-pane-area .ks-session-stage > .kb-floating-rail {
+  transition: opacity 0.22s ease;
+}
+
+.kettu-pane-area[data-glide] .ks-session-stage > .kb-floating-rail {
+  opacity: 0;
+  transition-duration: 0.08s;
 }
 
 @keyframes ais-glide-open-col {
@@ -267,14 +310,16 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kettu-pane-area[data-glide] > #content .kp-main-col,
-  .kettu-pane-area[data-glide] > [data-panel]:not(#content) {
+  html .kettu-pane-area[data-glide] > #content .kp-main-col,
+  html .kettu-pane-area[data-glide] > [data-panel]:not(#content),
+  html .kettu-pane-area[data-glide] > [data-panel]:not(#content) .kp-pane {
     animation: none;
   }
 }
 
 :root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > #content .kp-main-col,
-:root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > [data-panel]:not(#content) {
+:root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > [data-panel]:not(#content),
+:root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > [data-panel]:not(#content) .kp-pane {
   animation: none;
 }
 
@@ -616,6 +661,14 @@ html[data-theme='dark'] {
 
 [data-kettu-region='sheet'] .k-ov-queue {
   background: color-mix(in srgb, var(--bg-sidebar) 55%, transparent);
+}
+
+/* ================================================================== dropping files
+
+   the overlay that asks for the dropped files lays the flat card colour over the whole session;
+   half of it is enough, so the session and her picture stay in view behind the dashed frame */
+[data-kettu-region='sheet'] .ks-drop-overlay {
+  background-color: color-mix(in srgb, var(--bg-app) 55%, transparent);
 }
 
 /* ================================================================== composer */

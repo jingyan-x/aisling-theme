@@ -2,7 +2,10 @@
 // throwaway data folder (the Kettu already running on this machine is not touched).
 //   node tools/kettu-shot.mjs <dist-folder> <mode: dark|light> <out-prefix> [steps.json]
 // Steps (JSON array, run in order): {"shot":"name"} | {"click":"visible text"} | {"wait":ms} |
-// {"eval":"js"} | {"size":[w,h]}. Screenshots go to <out-prefix>-<name>.png.
+// {"eval":"js"} | {"size":[w,h]} | {"press":"css selector"} (clicks an element by selector) |
+// {"type":"text"} (into the focused element) | {"key":"Enter"} |
+// {"record":"name","ms":1500,"during":[steps…]} (screencast frames while the inner steps run, to
+// <out-prefix>-<name>/NNNN-<ms>.jpg). Screenshots go to <out-prefix>-<name>.png.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -18,9 +21,15 @@ const ud = fs.mkdtempSync(path.join(os.tmpdir(), "kettu-shot-"));
 fs.cpSync(dist, path.join(ud, "themes", slug), { recursive: true });
 fs.writeFileSync(path.join(ud, "settings.json"), JSON.stringify({
   version: 1, agentRegistrationVersion: 1, initialSetup: { done: true }, onboarding: { done: true, step: "agents" },
-  general: { language: "zh-CN", openAtLogin: false, background: false, trayIcon: false, restoreLastSession: false },
+  general: { language: "zh-CN", openAtLogin: false, background: false, trayIcon: false, restoreLastSession: false, defaultAgent: "claude-code" },
+  agents: { "claude-code": { enabled: true } },
   appearance: { theme: mode, colorTheme: slug, reduceMotion: "never", zoom: 1 },
 }));
+// one throwaway project, so a session can be started in it
+const proj = path.join(ud, "proj");
+fs.mkdirSync(proj, { recursive: true });
+fs.mkdirSync(path.join(ud, "state"), { recursive: true });
+fs.writeFileSync(path.join(ud, "state", "projects.json"), JSON.stringify({ version: 1, projects: [{ path: proj, name: "shot", addedAt: Date.now(), lastOpenedAt: Date.now() }] }));
 fs.mkdirSync(path.dirname(path.resolve(prefix)), { recursive: true });
 
 const port = 9300 + Math.floor(Math.random() * 400);
@@ -38,7 +47,12 @@ function client(url) {
   const ws = new WebSocket(url);
   let id = 0;
   const waiting = new Map();
-  ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id && waiting.has(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id); } };
+  const handlers = new Map();
+  ws.onmessage = (e) => {
+    const m = JSON.parse(e.data);
+    if (m.id && waiting.has(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id); }
+    else if (m.method && handlers.has(m.method)) handlers.get(m.method)(m.params);
+  };
   const ready = new Promise((r) => (ws.onopen = r));
   return {
     ready,
@@ -47,6 +61,7 @@ function client(url) {
       waiting.set(n, (m) => (m.error ? reject(new Error(`${method}: ${m.error.message}`)) : resolve(m.result)));
       ws.send(JSON.stringify({ id: n, method, params }));
     }),
+    on: (method, fn) => (fn ? handlers.set(method, fn) : handlers.delete(method)),
     close: () => ws.close(),
   };
 }
@@ -62,7 +77,7 @@ try {
   const c = client(page.webSocketDebuggerUrl);
   await c.ready;
   const ev = async (expr) => (await c.send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true })).result?.value;
-  for (const s of steps) {
+  const run = async (s) => {
     if (s.wait) await sleep(s.wait);
     if (s.size) {
       await c.send("Emulation.setDeviceMetricsOverride", { width: s.size[0], height: s.size[1], deviceScaleFactor: 1, mobile: false });
@@ -84,7 +99,36 @@ try {
       fs.writeFileSync(f, Buffer.from(data, "base64"));
       console.log("wrote", f);
     }
-  }
+    if (s.press) {
+      const ok = await ev(`(() => { const el = document.querySelector(${JSON.stringify(s.press)}); if (!el) return false; el.click(); return true; })()`);
+      if (!ok) console.warn("not found:", s.press);
+      await sleep(s.after ?? 1500);
+    }
+    if (s.type) await c.send("Input.insertText", { text: s.type });
+    if (s.key) {
+      const k = { key: s.key, code: s.key, windowsVirtualKeyCode: s.key === "Enter" ? 13 : 0, text: s.key === "Enter" ? String.fromCharCode(13) : undefined };
+      await c.send("Input.dispatchKeyEvent", { type: "keyDown", ...k });
+      await c.send("Input.dispatchKeyEvent", { type: "keyUp", ...k });
+    }
+    if (s.record) {
+      const dir = `${prefix}-${s.record}`;
+      fs.rmSync(dir, { recursive: true, force: true });
+      fs.mkdirSync(dir, { recursive: true });
+      let n = 0;
+      const t0 = Date.now();
+      c.on("Page.screencastFrame", (p) => {
+        fs.writeFileSync(path.join(dir, `${String(n++).padStart(4, "0")}-${Date.now() - t0}.jpg`), Buffer.from(p.data, "base64"));
+        c.send("Page.screencastFrameAck", { sessionId: p.sessionId }).catch(() => {});
+      });
+      await c.send("Page.startScreencast", { format: "jpeg", quality: 70, everyNthFrame: 1 });
+      for (const inner of s.during ?? []) await run(inner);
+      await sleep(s.ms ?? 1500);
+      await c.send("Page.stopScreencast");
+      c.on("Page.screencastFrame");
+      console.log("recorded", n, "frames to", dir);
+    }
+  };
+  for (const s of steps) await run(s);
   c.close();
 } finally {
   if (process.platform === "win32") spawn("taskkill", ["/PID", String(proc.pid), "/T", "/F"], { stdio: "ignore" });
