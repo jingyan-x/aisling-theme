@@ -2,17 +2,17 @@
  "name": "重返未来 · 爱丝琳（Aisling） · 白昼",
  "type": "light",
  "colors": {
-  "editor.background": "#FFFEFA",
+  "editor.background": "#FCFEFD",
   "editor.foreground": "#26313D",
   "editor.selectionBackground": "rgb(29 107 128 / 22%)",
-  "editorLineNumber.foreground": "#59605F",
+  "editorLineNumber.foreground": "#4F5E68",
   "editorCursor.foreground": "#1D6B80"
  },
  "tokenColors": [
   {
    "settings": {
     "foreground": "#26313D",
-    "background": "#FFFEFA"
+    "background": "#FCFEFD"
    }
   },
   {

@@ -2,9 +2,9 @@
 
 # 爱丝琳 · Aisling for Kettu
 
-《重返未来：1999》爱丝琳的日夜双主题。白昼用羊皮纸底和青蓝色，夜间用午夜靛紫、淡紫和暖金色。白昼的立绘和夜间默认的回眸场景都固定在窗口右侧（夜间也可以换成夜皮肤立绘）。新建会话页同样有她，市场、总览、用量等页面只保留光晕。侧边面板以梦境海报为底，内容为半透明磨砂玻璃；面板从右侧滑入，盖住立绘，对话栏与悬浮看板随之平滑让位，两边用不透明的分隔条隔开。侧栏左下角只保留放大的手写签名。
+《重返未来：1999》爱丝琳的日夜双主题。白昼用羊皮纸底，配青蓝和金色点缀；夜间用午夜靛紫、淡紫和暖金色。白昼的立绘站在金色星环前，夜间默认是回眸场景（也可以换成夜皮肤立绘），都固定在窗口右侧，浅色、深色的立绘浓度分开设置。新建会话页同样有她，市场、总览、用量等页面只保留光晕。侧边面板以满色的梦境海报为底，内容为半透明磨砂玻璃；面板从右侧滑入，盖住立绘，对话栏与悬浮看板随之平滑让位，两边用不透明的分隔条隔开。侧栏左下角是她的手写签名，可选朱红、梦魇绯或金色，日夜各有一套配色，都保留原画的文字阴影。
 
-**[下载 Kettu 版 0.1.9](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.9-kettu/aisling-0.1.9-kettu.zip)**　·　[Codex 版](https://github.com/jingyan-x/aisling-theme/tree/codex)　·　[全部版本](https://github.com/jingyan-x/aisling-theme/releases)
+**[下载 Kettu 版 0.2.0](https://github.com/jingyan-x/aisling-theme/releases/download/v0.2.0-kettu/aisling-0.2.0-kettu.zip)**　·　[Codex 版](https://github.com/jingyan-x/aisling-theme/tree/codex)　·　[全部版本](https://github.com/jingyan-x/aisling-theme/releases)
 
 <br clear="right">
 
@@ -12,15 +12,15 @@
 
 ## 安装
 
-在 Kettu 的「安装主题 → 从文件安装」中选中 `aisling-0.1.9-kettu.zip`，无需解压。也可以从本地仓库导入 [themes/aisling-kettu](themes/aisling-kettu) 文件夹。
+在 Kettu 的「安装主题 → 从文件安装」中选中 `aisling-0.2.0-kettu.zip`，无需解压。也可以从本地仓库导入 [themes/aisling-kettu](themes/aisling-kettu) 文件夹。
 
-默认字体风格为「Claude 现代（人文无衬线）」，立绘浓度为 0.6。白昼立绘、夜间回眸和夜皮肤立绘共用这一设置。升级后，Kettu 会优先使用你已保存的主题选项。要使用主题字体，请将「设置 → 外观 → 字体」保持为默认。
+默认字体风格为「Claude 现代（人文无衬线）」，签名颜色为朱红，立绘浓度浅色、深色都是 0.6：「立绘浓度 · 浅色」管白昼立绘，「立绘浓度 · 深色」管夜间回眸和夜皮肤立绘。升级后，Kettu 会优先使用你已保存的主题选项；从 0.1.x 升级时，原来的「立绘浓度」只作用于浅色，深色需要重新调一次。要使用主题字体，请将「设置 → 外观 → 字体」保持为默认。
 
 ## 版本
 
 | 平台 | 分支 | 版本标签 | 安装包 |
 | --- | --- | --- | --- |
-| Kettu | `main` | `v0.1.9-kettu` | [aisling-0.1.9-kettu.zip](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.9-kettu/aisling-0.1.9-kettu.zip) |
+| Kettu | `main` | `v0.2.0-kettu` | [aisling-0.2.0-kettu.zip](https://github.com/jingyan-x/aisling-theme/releases/download/v0.2.0-kettu/aisling-0.2.0-kettu.zip) |
 | Codex | [`codex`](https://github.com/jingyan-x/aisling-theme/tree/codex) | `v0.1.5-codex` | [aisling-0.1.5-codex.zip](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.5-codex/aisling-0.1.5-codex.zip) |
 
 上表只列正式版，测试版在[全部版本](https://github.com/jingyan-x/aisling-theme/releases)里，标为 Pre-release。

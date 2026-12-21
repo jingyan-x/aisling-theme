@@ -2,7 +2,7 @@
   "kettuTheme": 2,
   "name": "重返未来 · 爱丝琳（Aisling）",
   "author": "私人主题（素材 © Bluepoch）",
-  "version": "0.1.9",
+  "version": "0.2.0",
   "license": "Private use only; artwork © Bluepoch; fonts OFL-1.1",
   "description": "《重返未来：1999》Reverse:1999 | Aisling 爱丝琳。  《重返未来：1999》爱丝琳。白昼是羊皮纸与青蓝巫师帽，夜是午夜靛紫与日蚀；默认皮肤与夜皮肤分立日夜两侧。  作者常用深色模式，浅色模式未打磨，见谅，有问题反馈/建议十分欢迎在github仓库提issue，或者在kettu微信群找作者反馈。 https://github.com/jingyan-x/aisling-theme/",
   "preview": "assets/preview.png",
@@ -147,18 +147,91 @@
       "id": "portrait",
       "type": "range",
       "label": {
-        "zh-CN": "立绘浓度",
-        "en": "Portrait strength"
+        "zh-CN": "立绘浓度 · 浅色",
+        "en": "Portrait strength · light"
       },
       "description": {
-        "zh-CN": "调整右侧立绘的不透明度（会话页和新建会话页等），0 为隐藏。",
-        "en": "Opacity of the portrait on the right (sessions, the new-session page and the like); 0 hides it."
+        "zh-CN": "浅色模式下右侧立绘的不透明度（会话页和新建会话页等），0 为隐藏。",
+        "en": "In light mode, the opacity of the portrait on the right (sessions, the new-session page and the like); 0 hides it."
       },
       "target": "backgrounds.window.opacity",
       "min": 0,
       "max": 1,
       "step": 0.05,
       "default": 0.6
+    },
+    {
+      "id": "portrait-dark",
+      "type": "range",
+      "label": {
+        "zh-CN": "立绘浓度 · 深色",
+        "en": "Portrait strength · dark"
+      },
+      "description": {
+        "zh-CN": "深色模式下右侧立绘或场景插画的不透明度，0 为隐藏。",
+        "en": "In dark mode, the opacity of the portrait or scene on the right; 0 hides it."
+      },
+      "target": "backgrounds.window.overlayOpacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.6
+    },
+    {
+      "id": "signature",
+      "type": "choice",
+      "label": {
+        "zh-CN": "签名颜色",
+        "en": "Signature colour"
+      },
+      "description": {
+        "zh-CN": "侧栏底部的手写签名：朱红（夜间为游戏原版）、梦魇绯，或金色。",
+        "en": "The handwritten signature at the foot of the sidebar: vermilion (the game's own by night), nightmare crimson, or gold."
+      },
+      "default": "red",
+      "choices": [
+        {
+          "value": "red",
+          "label": {
+            "zh-CN": "朱红",
+            "en": "Vermilion (original)"
+          }
+        },
+        {
+          "value": "nightmare",
+          "label": {
+            "zh-CN": "梦魇绯",
+            "en": "Nightmare crimson"
+          },
+          "patch": {
+            "backgrounds": {
+              "sidebar": {
+                "src": "assets/signature-red-dark.webp",
+                "fit": "cover",
+                "position": "center",
+                "opacity": 0.01
+              }
+            }
+          }
+        },
+        {
+          "value": "gold",
+          "label": {
+            "zh-CN": "金色",
+            "en": "Gold"
+          },
+          "patch": {
+            "backgrounds": {
+              "sidebar": {
+                "src": "assets/signature-red-dark.webp",
+                "fit": "contain",
+                "position": "center",
+                "opacity": 0.01
+              }
+            }
+          }
+        }
+      ]
     },
     {
       "id": "typography",
@@ -405,9 +478,9 @@
       "bg-sidebar": "#EFE8DA",
       "bg-surface": "#FFFDF8",
       "bg-subtle": "#F0EADF",
-      "bg-code-inline": "#E9E6DA",
-      "bg-code-block": "#FFFEFA",
-      "bg-hover": "#E7E0D1",
+      "bg-code-inline": "#DFEBEA",
+      "bg-code-block": "#FCFEFD",
+      "bg-hover": "#E2E5DC",
       "bg-selected": "#D3E5E4",
       "bg-raised": "#FFFEFA",
       "queue-back": "#F0EADF",
@@ -416,8 +489,8 @@
       "border-strong": "rgb(74 58 30 / 19%)",
       "text-primary": "#26313D",
       "text-secondary": "#46525F",
-      "text-tertiary": "#59605F",
-      "text-placeholder": "#59605F",
+      "text-tertiary": "#4F5E68",
+      "text-placeholder": "#4F5E68",
       "text-disabled": "#A39E92",
       "icon-default": "#46525F",
       "attention": "#7E5A10",
@@ -451,7 +524,7 @@
       "track": "rgb(74 58 30 / 19%)",
       "control-on": "#1D6B80",
       "send": "#1D6B80",
-      "scrollbar-thumb": "#C9BFAD",
+      "scrollbar-thumb": "#B5C4C5",
       "scrim": "rgb(38 49 61 / 16%)",
       "viewer-scrim": "rgb(25 32 40 / 90%)",
       "toast": "#26313D",
@@ -526,7 +599,7 @@
       "link-underline-color": "rgb(26 101 122 / 32%)",
       "link-underline-hover-color": "#124E5E",
       "link-icon-bg": "transparent",
-      "code-block-header-bg": "#F1EBDF",
+      "code-block-header-bg": "#EAF1EE",
       "code-block-header-fg": "#46525F",
       "code-block-border": "transparent",
       "composer-bg": "#FFFDF8",
@@ -536,38 +609,38 @@
       "composer-send-bg": "#1D6B80",
       "composer-send-fg": "#FFFFFF",
       "sidebar-item-fg": "#46525F",
-      "sidebar-item-hover-bg": "#E7E0D1",
+      "sidebar-item-hover-bg": "#E2E5DC",
       "sidebar-item-hover-fg": "#26313D",
       "sidebar-item-active-bg": "#D3E5E4",
       "sidebar-item-active-fg": "#14596C",
-      "sidebar-group-fg": "#59605F",
+      "sidebar-group-fg": "#4F5E68",
       "tab-track-bg": "#F0EADF",
       "tab-bg": "transparent",
       "tab-fg": "#46525F",
-      "tab-hover-bg": "#E7E0D1",
+      "tab-hover-bg": "#E2E5DC",
       "tab-hover-fg": "#26313D",
       "tab-active-bg": "#FFFDF8",
       "tab-active-fg": "#26313D",
       "tab-indicator": "#1D6B80",
       "button-secondary-bg": "#F0EADF",
       "button-secondary-fg": "#26313D",
-      "button-secondary-hover-bg": "#E7E0D1",
+      "button-secondary-hover-bg": "#E2E5DC",
       "button-outline-bg": "#FFFDF8",
       "button-outline-fg": "#26313D",
       "button-outline-border": "rgb(74 58 30 / 12%)",
       "button-ghost-fg": "#46525F",
-      "button-ghost-hover-bg": "#E7E0D1",
+      "button-ghost-hover-bg": "#E2E5DC",
       "button-destructive-bg": "#A3362F",
       "button-destructive-fg": "#FFFFFF",
       "switch-off": "rgb(38 49 61 / 14%)",
-      "scrollbar-thumb-hover": "#59605F",
+      "scrollbar-thumb-hover": "#4F5E68",
       "scrollbar-track": "transparent",
       "subagent-bg": "#FFFDF8",
       "subagent-border": "transparent",
       "subagent-done": "#22644A",
       "subagent-done-bg": "transparent",
       "subagent-done-border": "rgb(74 58 30 / 7.5%)",
-      "subagent-stopped": "#59605F",
+      "subagent-stopped": "#4F5E68",
       "subagent-stopped-bg": "transparent",
       "subagent-stopped-border": "rgb(74 58 30 / 7.5%)",
       "subagent-failed": "#A3362F",
@@ -598,7 +671,9 @@
         "src": "assets/standee-day.webp",
         "fit": "contain",
         "position": "right bottom",
-        "opacity": 1
+        "opacity": 1,
+        "overlay": "#000000",
+        "overlayOpacity": 0.6
       }
     }
   },
@@ -801,7 +876,9 @@
         "src": "assets/scene-night.webp",
         "fit": "cover",
         "position": "right bottom",
-        "opacity": 1
+        "opacity": 1,
+        "overlay": "#000000",
+        "overlayOpacity": 0.6
       }
     }
   }

@@ -11,7 +11,7 @@
     </mask>
   </defs>
   <g mask="url(#m)">
-  <g stroke="#AB8134" opacity="0.38" stroke-width="1.1">
+  <g stroke="#AB8134" opacity="0.6" stroke-width="1.1">
     <circle r="196"/>
     <circle r="203" stroke-dasharray="1 8.5"/>
     <circle r="236"/>
