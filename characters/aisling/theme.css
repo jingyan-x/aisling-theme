@@ -260,11 +260,8 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-
   initial-value: 0px;
 }
 
-.ks-session-stage > .ks-session-stage__main,
-.ks-session-stage > .ks-session-stage__main > :is(.ks-session-stage__body, .ks-composer-gutter),
-.ks-session-stage > .ks-session-stage__main > .ks-session-stage__body > .ks-thread,
-.ks-session-stage > .ks-session-stage__main > .ks-session-stage__body > .ks-thread > [data-slot='message-scroller-viewport'],
-.ks-session-stage > .ks-session-stage__main > .ks-session-stage__body > .ks-thread > [data-slot='message-scroller-viewport'] > .ks-thread__slot,
+/* (Kettu hands the board's width down as far as the conversation's slot and the gutter; the
+   gutter's inside takes it too) */
 .ks-session-stage > .ks-session-stage__main > .ks-composer-gutter > .ks-composer-gutter__inner {
   --kb-rail-width: inherit;
 }
@@ -302,7 +299,7 @@ html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .
    it is flattened through its measure, not stopped, so it is not started over when the panel
    settles */
 html .kettu-pane-area[data-glide] > #content .ks-session-stage .ks-thread__slot > .ks-thread__column,
-html .kettu-pane-area[data-glide] > #content .ks-session-stage :is(.ks-composer-column, .ks-sent-back__card, .ks-project-config-banner__card) {
+html .kettu-pane-area[data-glide] > #content .ks-session-stage .ks-composer-column {
   --kb-content-from-x: 0px;
 }
 

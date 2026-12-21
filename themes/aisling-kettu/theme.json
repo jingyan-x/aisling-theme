@@ -1,10 +1,10 @@
 {
   "kettuTheme": 2,
-  "name": "爱丝琳 · Aisling",
+  "name": "重返未来 · 爱丝琳（Aisling）",
   "author": "私人主题（素材 © Bluepoch）",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "license": "Private use only; artwork © Bluepoch; fonts OFL-1.1",
-  "description": "《重返未来：1999》爱丝琳。白昼是羊皮纸与青蓝巫师帽，夜是午夜靛紫与日蚀；默认皮肤与夜皮肤分立日夜两侧。仅供私人使用。",
+  "description": "《重返未来：1999》Reverse:1999 | Aisling 爱丝琳。  《重返未来：1999》爱丝琳。白昼是羊皮纸与青蓝巫师帽，夜是午夜靛紫与日蚀；默认皮肤与夜皮肤分立日夜两侧。  作者常用深色模式，浅色模式未打磨，见谅，有问题反馈/建议十分欢迎在github仓库提issue，或者在kettu微信群找作者反馈。 https://github.com/jingyan-x/aisling-theme/",
   "preview": "assets/preview.png",
   "fonts": {
     "faces": [
@@ -104,10 +104,10 @@
         "en": "Portrait strength"
       },
       "description": {
-        "zh-CN": "调整对话区右侧立绘的不透明度，0 为隐藏。",
-        "en": "Opacity of the portrait beside the thread; 0 hides it."
+        "zh-CN": "调整右侧立绘的不透明度（会话页和新建会话页等），0 为隐藏。",
+        "en": "Opacity of the portrait on the right (sessions, the new-session page and the like); 0 hides it."
       },
-      "target": "backgrounds.thread.opacity",
+      "target": "backgrounds.window.opacity",
       "min": 0,
       "max": 1,
       "step": 0.05,
@@ -143,6 +143,12 @@
             "dark": {
               "backgrounds": {
                 "thread": {
+                  "src": "assets/standee-night.webp",
+                  "fit": "contain",
+                  "position": "right bottom",
+                  "opacity": 1
+                },
+                "window": {
                   "src": "assets/standee-night.webp",
                   "fit": "contain",
                   "position": "right bottom",
@@ -587,6 +593,12 @@
         "fit": "contain",
         "position": "right bottom",
         "opacity": 1
+      },
+      "window": {
+        "src": "assets/standee-day.webp",
+        "fit": "contain",
+        "position": "right bottom",
+        "opacity": 1
       }
     }
   },
@@ -780,6 +792,12 @@
     },
     "backgrounds": {
       "thread": {
+        "src": "assets/scene-night.webp",
+        "fit": "cover",
+        "position": "right bottom",
+        "opacity": 1
+      },
+      "window": {
         "src": "assets/scene-night.webp",
         "fit": "cover",
         "position": "right bottom",
