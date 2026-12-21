@@ -3,9 +3,10 @@
 //   node tools/kettu-shot.mjs <dist-folder> <mode: dark|light> <out-prefix> [steps.json]
 // Steps (JSON array, run in order): {"shot":"name"} | {"click":"visible text"} | {"wait":ms} |
 // {"eval":"js"} | {"size":[w,h]} | {"press":"css selector"} (clicks an element by selector) |
-// {"type":"text"} (into the focused element) | {"key":"Enter"} |
+// {"type":"text"} (into the focused element) | {"key":"Enter"} | {"cdp":["Method",{params}]} |
 // {"record":"name","ms":1500,"during":[steps…]} (screencast frames while the inner steps run, to
-// <out-prefix>-<name>/NNNN-<ms>.jpg). Screenshots go to <out-prefix>-<name>.png.
+// <out-prefix>-<name>/NNNN-<ms>.jpg) | {"trace":"name","ms":1500,"during":[steps…]} (a DevTools
+// performance trace, to <out-prefix>-<name>.json). Screenshots go to <out-prefix>-<name>.png.
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -93,6 +94,7 @@ try {
       await sleep(s.after ?? 1500);
     }
     if (s.eval) console.log(JSON.stringify(await ev(s.eval)));
+    if (s.cdp) await c.send(s.cdp[0], s.cdp[1] ?? {});
     if (s.shot) {
       const { data } = await c.send("Page.captureScreenshot", { format: "png" });
       const f = `${prefix}-${s.shot}.png`;
@@ -109,6 +111,21 @@ try {
       const k = { key: s.key, code: s.key, windowsVirtualKeyCode: s.key === "Enter" ? 13 : 0, text: s.key === "Enter" ? String.fromCharCode(13) : undefined };
       await c.send("Input.dispatchKeyEvent", { type: "keyDown", ...k });
       await c.send("Input.dispatchKeyEvent", { type: "keyUp", ...k });
+    }
+    if (s.trace) {
+      // a DevTools performance trace while the inner steps run, to <out-prefix>-<name>.json
+      const events = [];
+      c.on("Tracing.dataCollected", (p) => events.push(...p.value));
+      const done = new Promise((r) => c.on("Tracing.tracingComplete", r));
+      await c.send("Tracing.start", { transferMode: "ReportEvents", traceConfig: { includedCategories: s.categories ?? ["devtools.timeline", "disabled-by-default-devtools.timeline", "blink", "v8.execute"] } });
+      for (const inner of s.during ?? []) await run(inner);
+      await sleep(s.ms ?? 1500);
+      await c.send("Tracing.end");
+      await done;
+      c.on("Tracing.dataCollected");
+      c.on("Tracing.tracingComplete");
+      fs.writeFileSync(`${prefix}-${s.trace}.json`, JSON.stringify(events));
+      console.log("traced", events.length, "events to", `${prefix}-${s.trace}.json`);
     }
     if (s.record) {
       const dir = `${prefix}-${s.record}`;

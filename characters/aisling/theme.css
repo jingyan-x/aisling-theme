@@ -55,8 +55,10 @@ html[data-theme='dark'] [data-kettu-region='sheet']::after {
                         its own ratio, no wider than --ais-maxw
      --fx / --fy        her face, from the window's right and top edges (for the decor)
    Kept on the app, so everything that shows her (the session and the pages without one) shares
-   one set. */
-[data-kettu-region='app'] {
+   one set (declared again on its children too, so a child that takes another picture works its
+   sizes out afresh). */
+[data-kettu-region='app'],
+[data-kettu-region='app'] > * {
   --ais-ratio: 0.66;
   --ais-hx: 0.56;
   --ais-hy: 0.19;
@@ -70,16 +72,18 @@ html[data-theme='dark'] [data-kettu-region='sheet']::after {
   --fy: calc(100vh - var(--ais-b) - var(--ah) + var(--ah) * var(--ais-hy));
 }
 
-html[data-theme='dark'] [data-kettu-region='app'] {
+html[data-theme='dark'] [data-kettu-region='app'],
+html[data-theme='dark'] [data-kettu-region='app'] > * {
   --ais-ratio: 0.584;
   --ais-hx: 0.53;
 }
 
 /* 夜 · 回眸: the option sets this picture with fit: cover, which is how it is told apart (Kettu may
    hand the <img> a data: URL instead of the file's name). The window's background slot carries the
-   same picture, never shown, so that pages without a session can tell too */
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='object-fit: cover']),
-.kettu-pane-area:has(.kettu-theme-bg__media[style*='object-fit: cover']) {
+   same picture, never shown, so that pages without a session can tell too. Everything else in the
+   app comes after that slot, so the slot is what is asked (asking the app instead had every inline
+   style Kettu touches anywhere, each frame of a slide, look over the whole window again) */
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='object-fit: cover']) ~ * {
   --ais-ratio: 0.864;
   --ais-r: 8px;
   --ais-maxw: 50vw;
@@ -91,30 +95,30 @@ html[data-theme='dark'] [data-kettu-region='app'] {
   display: none;
 }
 
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0;']) { --ais-art-o: 0; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.1']) { --ais-art-o: 0.1; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.2']) { --ais-art-o: 0.2; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.3']) { --ais-art-o: 0.3; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.4']) { --ais-art-o: 0.4; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.5']) { --ais-art-o: 0.5; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.6']) { --ais-art-o: 0.6; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.7']) { --ais-art-o: 0.7; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.8']) { --ais-art-o: 0.8; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.9']) { --ais-art-o: 0.9; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.05']) { --ais-art-o: 0.05; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.15']) { --ais-art-o: 0.15; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.25']) { --ais-art-o: 0.25; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.35']) { --ais-art-o: 0.35; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.45']) { --ais-art-o: 0.45; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.55']) { --ais-art-o: 0.55; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.65']) { --ais-art-o: 0.65; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.75']) { --ais-art-o: 0.75; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.85']) { --ais-art-o: 0.85; }
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0.95']) { --ais-art-o: 0.95; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0;']) ~ * { --ais-art-o: 0; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.1']) ~ * { --ais-art-o: 0.1; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.2']) ~ * { --ais-art-o: 0.2; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.3']) ~ * { --ais-art-o: 0.3; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.4']) ~ * { --ais-art-o: 0.4; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.5']) ~ * { --ais-art-o: 0.5; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.6']) ~ * { --ais-art-o: 0.6; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.7']) ~ * { --ais-art-o: 0.7; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.8']) ~ * { --ais-art-o: 0.8; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.9']) ~ * { --ais-art-o: 0.9; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.05']) ~ * { --ais-art-o: 0.05; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.15']) ~ * { --ais-art-o: 0.15; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.25']) ~ * { --ais-art-o: 0.25; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.35']) ~ * { --ais-art-o: 0.35; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.45']) ~ * { --ais-art-o: 0.45; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.55']) ~ * { --ais-art-o: 0.55; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.65']) ~ * { --ais-art-o: 0.65; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.75']) ~ * { --ais-art-o: 0.75; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.85']) ~ * { --ais-art-o: 0.85; }
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0.95']) ~ * { --ais-art-o: 0.95; }
 
 /* the stage spans the thread and the composer row: the thread's background layer is pinned to the
    session stage (made its containing block) instead of the thread alone; the composer stays above */
-.ks-session-stage__main:has(.kettu-theme-bg__media) {
+.ks-session-stage__main {
   contain: layout;
 }
 
@@ -124,13 +128,13 @@ html[data-theme='dark'] [data-kettu-region='app'] {
   border-radius: 0;
 }
 
-.ks-session-stage__main:has(.kettu-theme-bg__media) > .ks-composer-gutter {
+.ks-session-stage__main > .ks-composer-gutter {
   position: relative;
   z-index: 1;
 }
 
 /* Kettu's scroll-fade strips are painted in the flat card colour; over her they read as a pale bar */
-[data-kettu-region='thread']:has(.kettu-theme-bg__media) {
+.kettu-theme-bg[data-theme-bg-region='window'] ~ * [data-kettu-region='thread'] {
   --scroll-fade-bg: transparent;
 }
 
@@ -139,18 +143,18 @@ html[data-theme='dark'] [data-kettu-region='app'] {
    She is painted, fixed to the window, by the session's own <img> (Kettu's background layer) and by
    the panel's slot, which Kettu may lay out first and fade the panel into after: so she stays whole
    and still however the panel opens and closes, and the panel simply covers her. */
-.kettu-pane-area:has(.kettu-theme-bg__media) .kettu-theme-bg__media,
-.kettu-pane-area:has(.kettu-theme-bg__media) > [data-panel]:not(#content) {
+.kettu-theme-bg[data-theme-bg-region='window'] ~ * .kettu-pane-area .kettu-theme-bg__media,
+.kettu-theme-bg[data-theme-bg-region='window'] ~ * .kettu-pane-area > [data-panel]:not(#content) {
   background: url('assets/standee-day.webp') right var(--ais-r) top calc(100vh - var(--ais-b) - var(--ah)) / var(--aw) var(--ah) no-repeat fixed;
 }
 
-html[data-theme='dark'] .kettu-pane-area:has(.kettu-theme-bg__media) .kettu-theme-bg__media,
-html[data-theme='dark'] .kettu-pane-area:has(.kettu-theme-bg__media) > [data-panel]:not(#content) {
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window'] ~ * .kettu-pane-area .kettu-theme-bg__media,
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window'] ~ * .kettu-pane-area > [data-panel]:not(#content) {
   background-image: url('assets/standee-night.webp');
 }
 
-html[data-theme='dark'] .kettu-pane-area:has(.kettu-theme-bg__media[style*='object-fit: cover']) .kettu-theme-bg__media,
-html[data-theme='dark'] .kettu-pane-area:has(.kettu-theme-bg__media[style*='object-fit: cover']) > [data-panel]:not(#content) {
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='object-fit: cover']) ~ * .kettu-pane-area .kettu-theme-bg__media,
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='object-fit: cover']) ~ * .kettu-pane-area > [data-panel]:not(#content) {
   background-image: url('assets/scene-night.webp');
 }
 
@@ -177,7 +181,7 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-
 }
 
 /* in the panel's slot she stands on the card's own ground */
-.kettu-pane-area:has(.kettu-theme-bg__media) > [data-panel]:not(#content) {
+.kettu-theme-bg[data-theme-bg-region='window'] ~ * .kettu-pane-area > [data-panel]:not(#content) {
   border-radius: var(--radius-card);
   background-color: var(--bg-app);
 }
@@ -188,15 +192,12 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-
    data-glide. Opening, it either slides the panel in over a plain stand-in of the stretched card
    (data-glide-ready=split) or simply fades the panel in where it lands (overlay); closing, it
    slides the panel out and reveals the full-width session from under a clip. Either way the
-   reading column jumped. Instead the session's column follows the panel's edge, with the panel's
-   own timing, so the column, the composer and the scrollbar glide to their new place:
-     opening  the column starts as wide as the whole pane area (the area is a size container
-              while it opens) and narrows as the panel slides in; where Kettu only fades the
-              panel in, the panel slides in too
-     closing  the column widens under the clip's edge instead of being there already
-   The stand-in goes. The gap between the session and the panel is the desk, opaque, so the two
-   read apart; while the panel opens the session covers the gap's place, and the gap shows the
-   desk behind as the two part. */
+   reading column jumped to its new centre. The session keeps Kettu's layout (narrowing or widening
+   the column itself every frame laid a long conversation out again each frame and stuttered); the
+   reading column and the composer only slide from where they were to where they are, a move the
+   compositor does alone. How far is worked out from the widths before and after: the column sits
+   centred in its row up to its set width, so it moves by half the change in that row's spare room.
+   The stand-in goes. */
 .kettu-pane-area .kp-glide-wing-clip {
   display: none;
 }
@@ -205,21 +206,87 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-
   background: var(--bg-desk, var(--bg-sidebar));
 }
 
-.kettu-pane-area[data-glide='open'] {
-  container-type: inline-size;
+/* how far the session's rows widen or narrow: opening, from the whole pane area (read off Kettu's
+   main area, the nearest size container, 8px wider than the pane area; each row is a further 11px
+   narrower for the scrollbar's gutter), closing, by what Kettu measured the panel to be. A row's
+   width now is the row's own (100%), so nothing needs laying out again to know it */
+@property --ais-pa-w {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
 }
 
-.kettu-pane-area[data-glide='open'] > .kp-resizer {
-  background: transparent;
+@property --ais-glide-d {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
 }
 
+@property --ais-shift {
+  syntax: '*';
+  inherits: false;
+}
+
+/* (read here, where Kettu's main area is the nearest container: with the board out, the session's
+   stage is a container of its own) */
 .kettu-pane-area[data-glide='open'] > #content {
-  position: relative;
-  z-index: 1;
+  --ais-pa-w: 100cqw;
 }
 
-.kettu-pane-area[data-glide='open'] > #content .kp-main-col {
-  animation: ais-glide-open-col calc(0.42s * var(--motion-scale, 1)) var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+.kettu-pane-area[data-glide] > #content {
+  --ais-glide-d: calc(var(--kp-glide-w, 0px) + var(--sheet-gap, 8px) - var(--kp-glide-from-x, 0px));
+}
+
+/* the measures go down only the few boxes between the session and its two rows (the whole
+   conversation taking them on had it worked out again at every step of a slide) */
+.kettu-pane-area > #content > div,
+.kettu-pane-area > #content :is(.kp-main-col, .kp-main-col__body, [data-split-root], [data-kettu-region='sheet'], .ks-session, .ks-session-stage, .ks-session-stage__main, .ks-session-stage__body, .ks-thread, [data-slot='message-scroller-viewport'], .ks-thread__slot, .ks-composer-gutter, .ks-composer-gutter__inner) {
+  --ais-pa-w: inherit;
+  --ais-glide-d: inherit;
+}
+
+/* the reading column (its row: the conversation's slot; the column: up to --thread-column + 64px,
+   centred) and the composer (its row: the gutter's inside, less its 32px sides; the column: up to
+   --thread-column). --ais-shift is where each was, measured from where it now is */
+html .kettu-pane-area[data-glide='open'] > #content .ks-thread__slot {
+  --ais-shift: calc(max(0px, (var(--ais-pa-w) - 19px - var(--thread-column) - 64px) / 2) - max(0px, (100% - var(--thread-column) - 64px) / 2));
+}
+
+html .kettu-pane-area[data-glide='open'] > #content .ks-composer-gutter__inner {
+  --ais-shift: calc(max(0px, (var(--ais-pa-w) - 19px - 64px - var(--thread-column)) / 2) - max(0px, (100% - 64px - var(--thread-column)) / 2));
+}
+
+html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .ks-thread__slot {
+  --ais-shift: calc(max(0px, (100% - var(--ais-glide-d) - var(--thread-column) - 64px) / 2) - max(0px, (100% - var(--thread-column) - 64px) / 2));
+}
+
+html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .ks-composer-gutter__inner {
+  --ais-shift: calc(max(0px, (100% - var(--ais-glide-d) - 64px - var(--thread-column)) / 2) - max(0px, (100% - 64px - var(--thread-column)) / 2));
+}
+
+/* (the board clips the conversation's row while it folds away beside a narrow session; that row
+   then stays with the board) */
+html .kettu-pane-area[data-glide='open'] > #content .ks-session-stage:not([data-board-glide-mode='clip']) .ks-thread__slot,
+html .kettu-pane-area[data-glide='open'] > #content .ks-composer-gutter__inner,
+html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .ks-session-stage:not([data-board-glide-mode='clip']) .ks-thread__slot,
+html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .ks-composer-gutter__inner {
+  will-change: translate;
+  animation: ais-glide-shift calc(0.42s * var(--motion-scale, 1)) var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+/* where Kettu only fades the panel in, it slides in from the edge too; Kettu's own slide eases out
+   hard (most of the way in the first tenth of a second), so here the panel and the session take an
+   even curve that reads as a slide */
+html .kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > #content .ks-session-stage .ks-thread__slot,
+html .kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > #content .ks-composer-gutter__inner {
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* when the board gives way to the panel, Kettu slides the session from where the board had it on a
+   slow-in curve of its own; the two slides add up, so this one takes the same curve */
+html .kettu-pane-area[data-glide] > #content .ks-session-stage[data-board-glide-dir='close'] .ks-thread__slot,
+html .kettu-pane-area[data-glide] > #content .ks-session-stage[data-board-glide-dir='close'] .ks-composer-gutter__inner {
+  animation-timing-function: cubic-bezier(0.32, 0, 0.24, 1);
 }
 
 .kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > [data-panel]:not(#content) {
@@ -236,7 +303,8 @@ html .kettu-pane-area[data-glide='open'][data-glide-ready] > [data-panel]:not(#c
   transform: none;
 }
 
-.kettu-pane-area > [data-panel]:not(#content) * {
+.kettu-pane-area > [data-panel]:not(#content) > div,
+.kettu-pane-area > [data-panel]:not(#content) > div > .kp-pane {
   --kp-glide-open-x: inherit;
 }
 
@@ -247,18 +315,11 @@ html .kettu-pane-area[data-glide='open'][data-glide-ready='split'] > [data-panel
     kp-glide-open-fade var(--duration-lg, 0.26s) ease both;
 }
 
-/* where Kettu only fades the panel in, it slides in from the edge too; Kettu's own slide eases out
-   hard (most of the way in the first tenth of a second), so here the panel and the column take an
-   even curve that reads as a slide */
 html .kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > [data-panel]:not(#content) .kp-pane {
   will-change: transform, opacity;
   animation:
     ais-glide-open-panel calc(0.42s * var(--motion-scale, 1)) cubic-bezier(0.4, 0, 0.2, 1) both,
     kp-glide-open-fade var(--duration-slow, 0.22s) ease both;
-}
-
-.kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > #content .kp-main-col {
-  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* closing, Kettu slides the slot out and fades the panel away within its first half, which left a
@@ -271,20 +332,9 @@ html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > [data-pane
   background-image: none !important;
 }
 
-/* Kettu resets its glide measures on every element and lets only the pane area's children inherit
-   them, so the session's column takes them back */
-.kettu-pane-area > #content :is(div:has(> .kp-main-col), .kp-main-col) {
-  --kp-glide-w: inherit;
-  --kp-glide-from-x: inherit;
-}
-
-.kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .kp-main-col {
-  animation: ais-glide-close-col calc(0.42s * var(--motion-scale, 1)) var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
-}
-
-/* the floating board sits on the column's right edge, so while the column follows the panel it
-   was dragged across the session, against its own slide; it steps out of the way at once and comes
-   back where it belongs once the panel has settled */
+/* the floating board sits on the session's right edge and has its own slide in and out; while the
+   panel moves it steps out of the way at once and comes back where it belongs once the panel has
+   settled */
 .kettu-pane-area .ks-session-stage > .kb-floating-rail {
   transition: opacity 0.22s ease;
 }
@@ -294,9 +344,9 @@ html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > [data-pane
   transition-duration: 0.08s;
 }
 
-@keyframes ais-glide-open-col {
-  from { width: 100cqw; }
-  to { width: 100%; }
+@keyframes ais-glide-shift {
+  from { translate: var(--ais-shift, 0px) 0; }
+  to { translate: none; }
 }
 
 @keyframes ais-glide-open-panel {
@@ -304,20 +354,15 @@ html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > [data-pane
   to { transform: none; }
 }
 
-@keyframes ais-glide-close-col {
-  from { width: calc(100% - var(--kp-glide-w, 0px) - var(--sheet-gap) + var(--kp-glide-from-x, 0px)); }
-  to { width: 100%; }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  html .kettu-pane-area[data-glide] > #content .kp-main-col,
+  html .kettu-pane-area[data-glide] > #content :is(.ks-thread__slot, .ks-composer-gutter__inner),
   html .kettu-pane-area[data-glide] > [data-panel]:not(#content),
   html .kettu-pane-area[data-glide] > [data-panel]:not(#content) .kp-pane {
     animation: none;
   }
 }
 
-:root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > #content .kp-main-col,
+:root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > #content :is(.ks-thread__slot, .ks-composer-gutter__inner),
 :root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > [data-panel]:not(#content),
 :root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > [data-panel]:not(#content) .kp-pane {
   animation: none;
@@ -350,19 +395,33 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread']:has(> .ke
 
 /* ------------------------------------------------------------------ pages without a session
 
-   The new-session page shows her too, in the same place: on the card's ::before, under the page
-   (the card is an isolated stack, so -1 keeps her over its ground and under the ambient light, as
-   in the session), and her decor on the card's own ground beneath her. Only while Kettu shows theme
-   backgrounds (the window slot is there). It is told by its composer: a card with a composer and
-   no thread. The other pages (market, overview, usage, artifacts, routines…) lay wide columns of
-   cards and words where she stands, her face would go under them, so they keep the light alone. */
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window']) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'])):has([data-kettu-region='composer'])::before {
+   The new-session page shows her too, in the same place, with her decor beneath her: both on the
+   page's frame (the box holding its top bar and its composer), its ::before the decor and its
+   ::after her, under the page and its ambient light (the card is an isolated stack). Only while
+   Kettu shows theme backgrounds (the window slot is there). The page is told by that frame, which a
+   session's card has not (a session's card holds .ks-session), so asking it costs a session nothing.
+   The other pages (market, overview, usage, artifacts, routines…) lay wide columns of cards and
+   words where she stands, her face would go under them, so they keep the light alone. */
+.kettu-theme-bg[data-theme-bg-region='window'] ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage) {
+  position: relative;
+}
+
+.kettu-theme-bg[data-theme-bg-region='window'] ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::before,
+.kettu-theme-bg[data-theme-bg-region='window'] ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.kettu-theme-bg[data-theme-bg-region='window'] ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::after {
   z-index: -1;
   background: url('assets/standee-day.webp') right var(--ais-r) top calc(100vh - var(--ais-b) - var(--ah)) / var(--aw) var(--ah) no-repeat fixed;
   opacity: var(--ais-art-o, 1);
 }
 
-html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window']) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'])):has([data-kettu-region='composer'])::before {
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window'] ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::after {
   background-image: url('assets/standee-night.webp');
   filter:
     brightness(1.08) saturate(1.06)
@@ -370,12 +429,12 @@ html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-the
     drop-shadow(0 0 12px rgb(100 170 250 / 42%));
 }
 
-html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='object-fit: cover']) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'])):has([data-kettu-region='composer'])::before {
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='object-fit: cover']) ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::after {
   background-image: url('assets/scene-night.webp');
   filter: brightness(1.06) saturate(1.05);
 }
 
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media:not([style*='object-fit: cover'])) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'])):has([data-kettu-region='composer']) {
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media:not([style*='object-fit: cover'])) ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::before {
   --d: calc(var(--aw) * 1.22);
   --g: calc(var(--d) * 0.62);
   background-image:
@@ -389,7 +448,7 @@ html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-the
   background-attachment: fixed;
 }
 
-html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media:not([style*='object-fit: cover'])) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'])):has([data-kettu-region='composer']) {
+html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media:not([style*='object-fit: cover'])) ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::before {
   --e: calc(var(--d) * 0.74);
   background-image:
     url('assets/decor/rings-night.svg'),
@@ -403,7 +462,7 @@ html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-the
 }
 
 /* strength 0 hides her, so her decor goes too */
-[data-kettu-region='app']:has(> .kettu-theme-bg[data-theme-bg-region='window'] > .kettu-theme-bg__media[style*='opacity: 0;']) [data-kettu-region='sheet']:not(:has(.kettu-theme-bg[data-theme-bg-region='thread'])):has([data-kettu-region='composer']) {
+.kettu-theme-bg[data-theme-bg-region='window']:has(> .kettu-theme-bg__media[style*='opacity: 0;']) ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::before {
   background-image: none !important;
 }
 
@@ -422,7 +481,9 @@ html[data-theme='dark'] [data-kettu-region='app']:has(> .kettu-theme-bg[data-the
     background-image: none !important;
   }
 
-  [data-kettu-region='sheet']::before {
+  [data-kettu-region='sheet']::before,
+  [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::before,
+  [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::after {
     background-image: none !important;
   }
 }
