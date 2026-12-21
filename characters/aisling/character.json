@@ -2,7 +2,7 @@
   "id": "aisling",
   "name": "重返未来 · 爱丝琳（Aisling）",
   "author": "私人主题（素材 © Bluepoch）",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "license": "Private use only; artwork © Bluepoch; fonts OFL-1.1",
   "description": "《重返未来：1999》Reverse:1999 | Aisling 爱丝琳。",
   "about": "《重返未来：1999》爱丝琳。白昼是羊皮纸与青蓝巫师帽，夜是午夜靛紫与日蚀；默认皮肤与夜皮肤分立日夜两侧。\n\n作者常用深色模式，浅色模式未打磨，见谅，有问题反馈/建议十分欢迎在github仓库提issue，或者在kettu微信群找作者反馈。\nhttps://github.com/jingyan-x/aisling-theme/",
@@ -243,23 +243,6 @@
   },
   "options": [
     {
-      "id": "portrait",
-      "type": "range",
-      "label": {
-        "zh-CN": "立绘浓度",
-        "en": "Portrait strength"
-      },
-      "description": {
-        "zh-CN": "调整右侧立绘的不透明度（会话页和新建会话页等），0 为隐藏。",
-        "en": "Opacity of the portrait on the right (sessions, the new-session page and the like); 0 hides it."
-      },
-      "target": "backgrounds.window.opacity",
-      "min": 0,
-      "max": 1,
-      "step": 0.05,
-      "default": 1
-    },
-    {
       "id": "night-art",
       "type": "choice",
       "label": {
@@ -307,6 +290,23 @@
       ]
     },
     {
+      "id": "portrait",
+      "type": "range",
+      "label": {
+        "zh-CN": "立绘浓度",
+        "en": "Portrait strength"
+      },
+      "description": {
+        "zh-CN": "调整右侧立绘的不透明度（会话页和新建会话页等），0 为隐藏。",
+        "en": "Opacity of the portrait on the right (sessions, the new-session page and the like); 0 hides it."
+      },
+      "target": "backgrounds.window.opacity",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "default": 0.6
+    },
+    {
       "id": "typography",
       "type": "choice",
       "label": {
@@ -317,13 +317,13 @@
         "zh-CN": "一键切换界面与正文排版风格（需「设置 › 外观 › 字体」保持默认）。西文字体只影响英文、数字与代码，中文会回退到系统字体。",
         "en": "Switch UI and prose typography presets (applies when global Font settings are default). Latin faces only; CJK falls back to the system font."
       },
-      "default": "aisling",
+      "default": "claude-sans",
       "choices": [
         {
           "value": "aisling",
           "label": {
-            "zh-CN": "爱丝琳默认（系统字体）",
-            "en": "Aisling Default (System)"
+            "zh-CN": "系统字体",
+            "en": "System"
           }
         },
         {
