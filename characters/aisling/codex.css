@@ -1,8 +1,6 @@
-/* The two layers share the same origin so that the orbits follow the signature. */
 html[data-theme="light"] {
   --ais-signature: url("assets/signature-light.webp");
-  --ais-stamp: url("assets/decor/stamp-day.svg");
-  --ais-stamp-opacity: .62;
+  --ais-signature-opacity: .62;
   --ais-sidebar: #efe8da;
   --ais-figure: url("assets/standee-day.webp");
   --ais-orbits: url("assets/decor/rings-day.svg");
@@ -15,8 +13,7 @@ html[data-theme="light"] {
 
 html[data-theme="dark"] {
   --ais-signature: url("assets/signature-dark.webp");
-  --ais-stamp: url("assets/decor/stamp-night.svg");
-  --ais-stamp-opacity: 1;
+  --ais-signature-opacity: 1;
   --ais-sidebar: #11111f;
   --ais-figure: url("assets/standee-night.webp");
   --ais-orbits: url("assets/decor/rings-night.svg");
@@ -40,10 +37,8 @@ html[data-theme="dark"] {
     width: min(240px, 96%, 25vh);
     aspect-ratio: 13 / 11;
     pointer-events: none;
-    background:
-      var(--ais-signature) 50% 54% / 64% auto no-repeat,
-      var(--ais-stamp) center / contain no-repeat;
-    opacity: var(--ais-stamp-opacity);
+    background: var(--ais-signature) 50% 54% / 76% auto no-repeat;
+    opacity: var(--ais-signature-opacity);
   }
 
   [data-sidebar-navigation-root][data-sidebar-flat] > .shrink-0:last-child {

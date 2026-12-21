@@ -687,7 +687,7 @@ html .kp-tview[data-split]:not([data-focused]) .kp-tbox .xterm-screen {
 
 /* ================================================================== sidebar */
 
-/* the signature and its orbits, in proportion as the sidebar narrows */
+/* Keep the signature centered as the sidebar narrows. */
 [data-kettu-region='sidebar']::after {
   content: '';
   position: absolute;
@@ -698,16 +698,12 @@ html .kp-tview[data-split]:not([data-focused]) .kp-tbox .xterm-screen {
   aspect-ratio: 13 / 11;
   translate: -50% 0;
   pointer-events: none;
-  background:
-    url('assets/signature-light.webp') 50% 54% / 64% auto no-repeat,
-    url('assets/decor/stamp-day.svg') center / contain no-repeat;
+  background: url('assets/signature-light.webp') 50% 54% / 76% auto no-repeat;
   opacity: 0.62;
 }
 
 html[data-theme='dark'] [data-kettu-region='sidebar']::after {
-  background:
-    url('assets/signature-dark.webp') 50% 54% / 64% auto no-repeat,
-    url('assets/decor/stamp-night.svg') center / contain no-repeat;
+  background-image: url('assets/signature-dark.webp');
   opacity: 1;
 }
 

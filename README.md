@@ -2,13 +2,13 @@
 
 # 爱丝琳 · Aisling for Kettu
 
-《重返未来：1999》爱丝琳的日夜双主题。白昼用羊皮纸底和青蓝色，夜间用午夜靛紫、淡紫和暖金色。白昼的立绘和夜间默认的回眸场景都固定在窗口右侧（夜间也可以换成夜皮肤立绘）。新建会话页同样有她，市场、总览、用量等页面只保留光晕。侧边面板以梦境海报为底，内容为半透明磨砂玻璃；面板从右侧滑入，盖住立绘，对话栏与悬浮看板随之平滑让位，两边用不透明的分隔条隔开。侧栏保留手写签名与星轨。
+《重返未来：1999》爱丝琳的日夜双主题。白昼用羊皮纸底和青蓝色，夜间用午夜靛紫、淡紫和暖金色。白昼的立绘和夜间默认的回眸场景都固定在窗口右侧（夜间也可以换成夜皮肤立绘）。新建会话页同样有她，市场、总览、用量等页面只保留光晕。侧边面板以梦境海报为底，内容为半透明磨砂玻璃；面板从右侧滑入，盖住立绘，对话栏与悬浮看板随之平滑让位，两边用不透明的分隔条隔开。侧栏左下角只保留放大的手写签名。
 
 **[下载 Kettu 版 0.1.9](https://github.com/jingyan-x/aisling-theme/releases/download/v0.1.9-kettu/aisling-0.1.9-kettu.zip)**　·　[Codex 版](https://github.com/jingyan-x/aisling-theme/tree/codex)　·　[全部版本](https://github.com/jingyan-x/aisling-theme/releases)
 
 <br clear="right">
 
-![Kettu 主题日夜模拟预览](themes/aisling-kettu/assets/preview.png)
+![Kettu 主题日夜实机预览](themes/aisling-kettu/assets/preview.png)
 
 ## 安装
 
