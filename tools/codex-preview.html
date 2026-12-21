@@ -38,22 +38,23 @@
   footer { justify-content: center; padding: 9px 18px; border-top: 1px solid var(--line); font-size: 13px }
   b { color: var(--accent) }
   [data-theme=dark] pre { background: #1a1b26; color: #c0caf5; --accent: #bb9af7; --gold: #0db9d7 }
-  [data-theme=light] pre { background: #faf4ed; color: #575279; --accent: #286983; --gold: #56949f }
   em { color: var(--gold); font-style: normal }
   del { color: var(--removed) }
   ins { color: var(--added); text-decoration: none }
   textarea { width: min(90vw,640px); height: 12em; font: 13px monospace }
   dialog { background: var(--surface); color: inherit; border: 1px solid var(--line); border-radius: 12px }
   @media(max-width: 760px) { aside { display: none } header strong { width: 100% } header { padding: 10px; gap: 7px } section { padding: 0 12px } button { padding-inline: 9px } }
+  [data-ais-panel] { width: min(34vw,480px); padding: 22px; }
+  [data-ais-panel] div { margin-top: 44vh; border: 1px solid var(--line); padding: 18px; border-radius: 14px }
+  [data-ais-panel] small {color: inherit}
+  @media (max-width: 760px) { [data-ais-panel]{position:absolute; right:0; width:80%; height:70%; z-index:2} }
 </style>
+<style>{{type}}</style>
 <style id="art">{{art}}</style>
 <header>
   <strong>{{title}}　<small>Codex 预览</small></strong>
-  <div class="switch">
-    <button data-mode="light">白昼</button>
-    <button data-mode="dark">夜间</button>
-  </div>
-  <label><input id="decor" type="checkbox" checked> Codex++ 装饰</label>
+  <div class="switch"><button data-mode="scene">回眸</button><button data-mode="portrait">夜装</button></div><button id="panel" aria-pressed="false">梦境面板</button>
+  <label><input id="decor" type="checkbox" checked> 装饰</label>
   <button id="copy">复制主题</button>
 </header>
 <main>
@@ -66,9 +67,9 @@
     </nav>
     <div class="shrink-0">⚙　设置</div>
   </aside>
-  <section data-request-input-activity-root>
+  <section data-app-shell-main-pane data-request-input-activity-root>
     <div class="thread-scroll-container">
-      <article>
+      <article class="markdown">
         <div class="prompt">把星图上选中的星星换成金色。</div>
         <h2>星图配色</h2>
         <p>选中的星星会用<em>金色</em>标出，其他星星沿用原来的颜色。</p>
@@ -84,26 +85,28 @@
       <div class="tools">＋　Codex <span class="send">↑</span></div>
     </div>
   </section>
+  <div hidden data-app-shell-focus-area="right-panel" data-ais-panel>
+    <strong>梦境</strong>
+    <div data-app-shell-pane-content-viewport>Observatory<br><small>star-map.ts</small></div>
+  </div>
 </main>
 <footer id="hint" role="status"></footer>
 <dialog><p>按 Ctrl+C 复制下方主题串，然后到 Codex 的「设置 → 外观」导入。</p>
   <textarea readonly></textarea><form method="dialog"><button>关闭</button></form>
 </dialog>
-<script type="text/plain" id="light">{{light}}</script>
 <script type="text/plain" id="dark">{{dark}}</script>
 <script>
   const root = document.documentElement
   const modes = document.querySelectorAll('[data-mode]')
   const hint = document.querySelector('#hint')
   const current = () => document.getElementById(root.dataset.theme).textContent
-  const variant = () => root.dataset.theme === 'dark' ? '深色' : '浅色'
   function select(mode) {
-    root.dataset.theme = mode
+    root.dataset.aisArt = mode
     for (const btn of modes) btn.setAttribute('aria-pressed', String(btn.dataset.mode === mode))
     const {theme:t, codeThemeId} = JSON.parse(current().slice('codex-theme-v1:'.length))
     const colors = {surface:t.surface, accent:t.accent, ink:t.ink, gold:t.semanticColors.skill, added:t.semanticColors.diffAdded, removed:t.semanticColors.diffRemoved}
     for (const [name,value] of Object.entries(colors)) root.style.setProperty('--'+name, value)
-    hint.textContent = '模拟预览 · ' + variant() + '主题使用 ' + codeThemeId + ' 高亮。复制的主题串只含原生外观，装饰需单独启用。'
+    hint.textContent = '深色模拟预览 · Claude 现代 · 正文行高 1.68 · ' + codeThemeId + ' 高亮。角色装饰需单独启用。'
   }
   for (const btn of modes) btn.onclick = () => select(btn.dataset.mode)
   document.querySelector('#decor').onchange = event => {
@@ -112,7 +115,7 @@
   document.querySelector('#copy').onclick = async () => {
     try {
       await navigator.clipboard.writeText(current())
-      hint.textContent = '已复制。在 Codex「设置 → 外观 → ' + variant() + '主题」中点「导入」。'
+      hint.textContent = '已复制。在 Codex「设置 → 外观 → 深色主题」中点「导入」。'
     } catch {
       const area = document.querySelector('textarea')
       area.value = current()
@@ -120,6 +123,11 @@
       area.select()
     }
   }
-  select('dark')
+  document.querySelector('#panel').onclick = event => {
+    const panel = document.querySelector('[data-ais-panel]')
+    panel.hidden = !panel.hidden
+    event.target.setAttribute('aria-pressed', String(!panel.hidden))
+  }
+  select('scene')
 </script>
 </html>

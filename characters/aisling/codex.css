@@ -1,85 +1,83 @@
-/* The two layers share the same origin so that the orbits follow the signature. */
-html[data-theme="light"] {
-  --ais-signature: url("assets/signature-light.webp");
-  --ais-stamp: url("assets/decor/stamp-day.svg");
-  --ais-stamp-opacity: .62;
-  --ais-sidebar: #efe8da;
-  --ais-figure: url("assets/standee-day.webp");
-  --ais-orbits: url("assets/decor/rings-day.svg");
-  --ais-halo: radial-gradient(closest-side, #fffdf6, #dceae68c 45%, transparent);
-  --ais-ratio: .66;
-  --ais-ring-position: -32%;
-  --ais-halo-position: -18%;
-  --ais-glow: #cddedb85;
-}
-
+/* Keep all decoration local to the dark appearance. */
 html[data-theme="dark"] {
-  --ais-signature: url("assets/signature-dark.webp");
-  --ais-stamp: url("assets/decor/stamp-night.svg");
-  --ais-stamp-opacity: 1;
-  --ais-sidebar: #11111f;
-  --ais-figure: url("assets/standee-night.webp");
-  --ais-orbits: url("assets/decor/rings-night.svg");
-  --ais-halo: url("assets/decor/eclipse-night.svg");
-  --ais-ratio: .584;
-  --ais-ring-position: -24%;
-  --ais-halo-position: -15%;
-  --ais-glow: #69579c70;
-}
+  --ais-night: #15152a;
+  --ais-glow: radial-gradient(ellipse 45% 62% at 89% 34%, #69579c5c, transparent),
+              radial-gradient(ellipse 46% 60% at 100% 92%, #24487066, transparent);
 
-/* A flex item above the account row leaves the session list scrollable. */
-[data-sidebar-navigation-root][data-sidebar-flat] {
-  background-color: var(--ais-sidebar);
-}
+  & [data-sidebar-navigation-root][data-sidebar-flat] {
+    background-color: #11111f;
+  }
+  @media (min-height: 761px) {
+    & [data-sidebar-navigation-root][data-sidebar-flat]::after {
+      content: "";
+      flex: none;
+      align-self: center;
+      width: min(240px, 100%);
+      aspect-ratio: 13 / 11;
+      pointer-events: none;
+      background: url("assets/signature-dark.webp") 50% 54% / 64% auto no-repeat,
+                  url("assets/decor/stamp-night.svg") center / contain no-repeat;
+    }
+    & [data-sidebar-navigation-root][data-sidebar-flat] > .shrink-0:last-child {
+      order: 1;
+    }
+  }
 
-@media (min-height: 761px) {
-  [data-sidebar-navigation-root][data-sidebar-flat]::after {
-    content: "";
-    flex: none;
-    align-self: center;
-    width: min(240px, 96%, 25vh);
-    aspect-ratio: 13 / 11;
-    pointer-events: none;
+  & [data-app-shell-main-pane] { background-image: var(--ais-glow); }
+  & :is([data-request-input-activity-root]:has(> .thread-scroll-container),
+        [data-app-shell-main-pane]:has([data-home-feed-composer]):not(:has(.thread-scroll-container))) {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    @media (width > 1320px) {
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        z-index: -1;
+        --ais-w: min(50vw, (100vh - 100px) * .864);
+        /* Keep the face just beyond the text column on smaller displays. */
+        --ais-right: min(8px, calc(50vw - 610px - var(--ais-w) * .41));
+        background: url("assets/scene-night.webp") right var(--ais-right) bottom 8px / var(--ais-w) auto no-repeat fixed;
+        filter: brightness(1.06) saturate(1.05);
+      }
+    }
+  }
+  &[data-ais-art="portrait"] :is([data-request-input-activity-root]:has(> .thread-scroll-container),
+        [data-app-shell-main-pane]:has([data-home-feed-composer]):not(:has(.thread-scroll-container)))::after {
+    --ais-w: min(36vw, (100vh - 100px) * .584);
+    --ais-h: calc(var(--ais-w) / .584);
+    --ais-y: calc(8px + var(--ais-h) * .81);
     background:
-      var(--ais-signature) 50% 54% / 64% auto no-repeat,
-      var(--ais-stamp) center / contain no-repeat;
-    opacity: var(--ais-stamp-opacity);
+      url("assets/standee-night.webp") right 26px bottom 8px / var(--ais-w) auto no-repeat fixed,
+      url("assets/decor/rings-night.svg") right calc(26px - var(--ais-w) * .03) bottom calc(var(--ais-y) - var(--ais-w) * .5) / var(--ais-w) auto no-repeat fixed,
+      url("assets/decor/eclipse-night.svg") right calc(26px + var(--ais-w) * .1) bottom calc(var(--ais-y) - var(--ais-w) * .37) / calc(var(--ais-w) * .74) auto no-repeat fixed;
+    filter: brightness(1.08) saturate(1.06) drop-shadow(0 0 9px #64aafa55);
   }
 
-  [data-sidebar-navigation-root][data-sidebar-flat] > .shrink-0:last-child {
-    order: 1;
+  & [data-app-shell-focus-area="right-panel"]:is(aside, [data-ais-panel]) {
+    background:
+      linear-gradient(#15152ae0, #15152a66 12%, #15152a2e 40%, #15152a38 70%, #15152a99),
+      url("assets/poster-dream.webp") 60% 30% / cover no-repeat var(--ais-night);
+    border-inline-start: 6px solid #11111f;
+    --app-color-background-primary: #15152a65;
+    --app-color-background-secondary: #1d1d3680;
   }
-}
-
-/* The portrait belongs to the thread viewport, so it stays put while the text scrolls. */
-[data-request-input-activity-root]:has(> .thread-scroll-container) {
-  position: relative;
-  isolation: isolate;
-  background-image: radial-gradient(ellipse 40% 60% at 92% 36%, var(--ais-glow), transparent);
-}
-
-[data-request-input-activity-root]:has(> .thread-scroll-container)::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  right: 1%;
-  bottom: 0;
-  /* Fit her face in the right margin of a centred 760px column. */
-  --ais-margin: calc((100% - 760px) / 2);
-  width: clamp(0px, min(var(--ais-margin) * 1.52, 95vh * var(--ais-ratio)), 160% - 1360px);
-  aspect-ratio: var(--ais-ratio);
-  max-height: 96%;
-  background:
-    var(--ais-figure) center bottom / contain no-repeat,
-    var(--ais-orbits) center var(--ais-ring-position) / auto calc(100% * var(--ais-ratio)) no-repeat,
-    var(--ais-halo) center var(--ais-halo-position) / 90% calc(90% * var(--ais-ratio)) no-repeat;
-  mask-image:
-    linear-gradient(to right, transparent, #0001 24%, #0008 38%, #000 49%),
-    linear-gradient(to bottom, transparent, #000 5%);
-  mask-composite: intersect;
-}
-
-html[data-theme="dark"] [data-request-input-activity-root]:has(> .thread-scroll-container)::after {
-  filter: brightness(1.08) saturate(1.06) drop-shadow(0 0 8px #64aafa5c);
+  & [data-app-shell-focus-area="right-panel"] [data-app-shell-pane-content-viewport] {
+    background-color: #15152a55;
+    backdrop-filter: blur(7px);
+  }
+  & [data-codex-composer-root] [data-composer-body] {
+    background-color: #1d1d36f2;
+    box-shadow: 0 12px 32px -20px #050416cc;
+  }
+  & .thread-scroll-container :is(.markdown, [data-message-author-role="assistant"]) h2::before {
+    content: "";
+    display: inline-block;
+    width: .8em;
+    height: .8em;
+    margin-right: .42em;
+    background: url("assets/decor/sparkle-night.svg") center / contain no-repeat;
+  }
 }

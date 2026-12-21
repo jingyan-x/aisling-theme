@@ -1,8 +1,16 @@
 {
-  "light": { "codeThemeId": "rose-pine", "contrast": 48 },
-  "dark": { "codeThemeId": "tokyo-night", "contrast": 62 },
+  "dark": {
+    "codeThemeId": "tokyo-night",
+    "contrast": 62,
+    "scene": "assets/scene-night.webp",
+    "signature": "assets/signature-dark.webp",
+    "orbit": "assets/decor/stamp-night.svg"
+  },
   "fonts": {
-    "ui": null,
-    "code": "\"JetBrains Mono\", \"Cascadia Mono\", Consolas, monospace"
-  }
+    "ui": "\"Plus Jakarta Sans\", \"Microsoft YaHei UI\", system-ui, sans-serif",
+    "code": "\"JetBrains Mono\", \"Cascadia Mono\", Consolas, monospace",
+    "content": "\"Plus Jakarta Sans\", \"Microsoft YaHei UI\", system-ui, sans-serif"
+  },
+  "version": "0.1.8-a",
+  "typography": "claude-sans"
 }

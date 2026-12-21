@@ -1,77 +1,109 @@
-// node tools/codex.mjs characters/<id> dist/<built-theme> <new-output-dir>
+// node tools/codex.mjs characters/aisling <Kettu theme> <new output directory>
 import fs from "node:fs";
 import path from "node:path";
+import sharp from "sharp";
+import { execFileSync } from "node:child_process";
 
 const [source, built, output] = process.argv.slice(2);
-if (!output) throw new Error("Usage: node tools/codex.mjs <character-dir> <built-theme-dir> <new-output-dir>");
+if (!output) throw new Error("Usage: node tools/codex.mjs <character> <Kettu theme> <new output>");
 const read = file => fs.readFileSync(path.join(source, file), "utf8");
-const character = JSON.parse(read("character.json"));
-const settings = JSON.parse(read("codex.json"));
-const theme = JSON.parse(fs.readFileSync(path.join(built, "theme.json"), "utf8"));
-if (theme.version !== character.version) throw new Error("Build the matching Kettu theme first.");
-
-function shareString(variant) {
-  const { codeThemeId, contrast } = settings[variant];
-  const p = character.palette[variant];
-  const data = {
-    codeThemeId,
-    theme: {
-      accent: p.primary,
-      accentSource: "custom",
-      contrast,
-      fonts: settings.fonts,
-      ink: p.text,
-      opaqueWindows: true,
-      semanticColors: { diffAdded: p.diff.addFg, diffRemoved: p.diff.delFg, skill: p.gold },
-      surface: p.bgApp,
-    },
-    variant,
-  };
-  return "codex-theme-v1:" + JSON.stringify(data);
-}
-
-const mime = { ".webp": "image/webp", ".svg": "image/svg+xml", ".png": "image/png" };
-const css = read("codex.css").replace(/url\("([^"]+)"\)/g, (_, file) => {
-  const type = mime[path.extname(file)];
-  if (!type) throw new Error("Unsupported image type: " + file);
-  const bytes = fs.readFileSync(path.join(built, file));
-  return `url("data:${type};base64,${bytes.toString("base64")}")`;
+const { dark, fonts, version, typography } = JSON.parse(read("codex.json"));
+const { name, options, license, dark: { colors: c }, version: base } = JSON.parse(fs.readFileSync(path.join(built, "theme.json"), "utf8"));
+const id = path.basename(source);
+const diffColor = key => "#" + c[key].match(/\d+/g).slice(0,3).map(n => Number(n).toString(16).padStart(2,"0")).join("");
+const share = "codex-theme-v1:" + JSON.stringify({
+  codeThemeId: dark.codeThemeId, variant: "dark",
+  theme: {
+    accent: c["primary-from"], accentSource: "custom", contrast: dark.contrast,
+    fonts, ink: c["text-primary"], opaqueWindows: true, surface: c["bg-app"],
+    semanticColors: { diffAdded: diffColor("diff-add-word"), diffRemoved: diffColor("diff-del-word"), skill: c["attention-dot"] },
+  },
 });
-const script = `// ${character.name} · ${theme.version} · ${theme.license}
+
+const asset = file => path.join(built, file);
+const { tokens } = options.flatMap(o => o.choices ?? []).find(c => c.value === typography).patch;
+const fontDir = path.join(source, "modern-fonts");
+const faceRules = fs.readdirSync(fontDir).filter(file => file.endsWith(".ttf")).map(file => {
+  const family = file.startsWith("JetBrains") ? "JetBrains Mono" : "Plus Jakarta Sans";
+  const style = file.includes("Italic") ? "italic" : "normal";
+  const data = fs.readFileSync(path.join(fontDir,file)).toString("base64");
+  return `@font-face{font-family:"${family}";font-style:${style};font-weight:200 800;font-display:swap;src:url(data:font/ttf;base64,${data}) format("truetype")}`;
+}).join("\n");
+const typeRules = `
+html[data-theme="dark"] :is([data-app-shell-main-pane], [data-sidebar-navigation-root], [data-app-shell-focus-area="right-panel"]) {
+  font-family: ${fonts.ui};
+  letter-spacing: ${tokens["letter-spacing-ui"]}em;
+  & :is(.markdown, [data-message-author-role="assistant"]) {
+    font-family: ${fonts.content};
+    line-height: ${tokens["line-height-prose"]};
+  }
+  & :is(h1, h2, h3, h4) { letter-spacing: ${tokens["letter-spacing-heading"]}em }
+  & :is(pre, code, kbd) { font-family: ${fonts.code}; letter-spacing: normal }
+}`;
+const css = read("codex.css").replace(/url\("([^"]+)"\)/g, (_, file) => {
+  const type = file.endsWith(".svg") ? "svg+xml" : "webp";
+  return `url("data:image/${type};base64,${fs.readFileSync(asset(file)).toString("base64")}")`;
+});
+const script = `// ${name} · ${version} · ${license}
 (() => {
-  const id = ${JSON.stringify(character.id + "-codex-art")};
+  const artwork = "scene"; // 回眸 scene，夜装 portrait
+  const id = ${JSON.stringify(id + "-codex-art")};
   const style = document.getElementById(id) ?? document.createElement("style");
   style.id = id;
-  style.textContent = ${JSON.stringify(css)};
+  style.textContent = ${JSON.stringify(faceRules + typeRules + css)};
+  document.documentElement.dataset.aisArt = artwork;
   document.head.append(style);
 })();
 `;
-
-const light = shareString("light");
-const dark = shareString("dark");
-const preview = fs.readFileSync(new URL("./codex-preview.html", import.meta.url), "utf8")
-  .replaceAll("{{title}}", character.name)
-  .replace("{{art}}", css)
-  .replace("{{light}}", light)
-  .replace("{{dark}}", dark);
-
+const html = fs.readFileSync(new URL("./codex-preview.html", import.meta.url), "utf8")
+  .replaceAll("{{title}}", name).replace("{{type}}", faceRules + typeRules)
+  .replace("{{art}}", css).replace("{{dark}}", share);
 fs.mkdirSync(output);
-const write = (name, data) => fs.writeFileSync(path.join(output, name), data);
-write("light.txt", light);
-write("dark.txt", dark);
-write(character.id + "-art.js", script);
-write("index.html", preview);
-write("使用说明.txt", `${character.name} · Codex 桌面版 · ${theme.version}
+const write = (file, data) => fs.writeFileSync(path.join(output,file),data);
+write("dark.txt",share);
+fs.cpSync(fontDir,path.join(output,"fonts"),{recursive:true});
+write(id + "-art.js",script);
+write("index.html",html);
 
-原生主题
-1. 在 Codex 按 Ctrl+, 进入「设置 → 外观」。如需保留原配色，用「复制主题」将原主题串另存到文本文件。
-2. 解压后打开 index.html，选择白昼或夜间，点击「复制主题」。也可以直接复制 light.txt 或 dark.txt 的全部内容。回到 Codex 在对应的浅色或深色主题旁点「导入」，粘贴主题串并提交。
-3. 浅色、深色分别导入。选「跟随系统」可自动切换。代码高亮使用内置的 ${settings.light.codeThemeId} 和 ${settings.dark.codeThemeId}。
+// Theme Inject accepts local image assets and numeric decoration positions.
+const stage = fs.mkdtempSync(path.join(output, ".skin-"));
+const images = path.join(stage, "assets");
+fs.mkdirSync(images);
+const scene = dark.scene;
+fs.copyFileSync(asset(scene), path.join(images, "scene.webp"));
+const signature = await sharp(asset(dark.signature)).resize(332).png().toBuffer();
+await sharp(asset(dark.orbit), {density:144}).composite([{input:signature,gravity:"centre"}])
+  .png().toFile(path.join(images, "signature.png"));
+const skin = {
+  schemaVersion: 2, id: id + "-night", name: name + " · 夜", version, baseMode: "dark",
+  typography: {uiFont: fonts.ui, monoFont: fonts.code, scale:1, lineHeight:tokens["line-height-prose"]},
+  compatibility: {engine: ">=0.1.0"}, description: license,
+  tokens: {
+    appBackground:c["bg-app"], sidebarBackground:c["bg-sidebar"], contentBackground:c["bg-app"],
+    elevatedBackground:c["bg-raised"], inputBackground:c["composer-bg"], hoverBackground:c["bg-hover"],
+    activeBackground:c["bg-selected"], foreground:c["text-primary"], mutedForeground:c["text-secondary"],
+    subtleForeground:c["text-tertiary"], border:c["border-default"], accent:c["primary-from"],
+    accentForeground:c["primary-foreground"], selection:c["bg-selected"], link:c.link,
+    success:c.success,warning:c.warning,danger:c.danger,codeBackground:c["bg-code-block"],codeForeground:c["text-primary"]
+  },
+  skin: {enabled:true, decorations:[
+    {asset:"assets/signature.png",region:"sidebar",anchor:"bottom-right",width:240,offsetX:12,offsetY:52,opacity:1,layer:0},
+    {asset:"assets/scene.webp",region:"content",anchor:"bottom-right",width:620,offsetX:8,offsetY:8,hiddenBelow:1050,opacity:.85,layer:0}
+  ]}
+};
+fs.writeFileSync(path.join(stage,"theme.json"), JSON.stringify(skin,null,2));
+execFileSync("python",["-m","zipfile","-c",path.resolve(output,"theme-inject.zip"),"theme.json","assets"],{cwd:stage});
+for (const file of ["theme.json","assets/signature.png","assets/scene.webp"]) fs.unlinkSync(path.join(stage,file));
+fs.rmdirSync(images);
+fs.rmdirSync(stage);
+write("使用说明.txt",`${name} · 暗黑模式 · 基于 Kettu ${base}
 
-可选装饰（Windows 版 Codex++）
-将 ${character.id}-art.js 放到 %APPDATA%\\Codex++\\user_scripts\\ 下，在 Codex++ 的用户脚本管理中刷新并启用，再重载窗口。只装原生主题时无需此文件。
-脚本只向页面添加本地样式和内嵌图片。窗口较矮时隐藏签名，聊天区变窄时立绘随之缩小并隐藏。关闭脚本后重载窗口，即可单独保留配色。
+默认使用「Claude 现代」排版。界面、标题和正文为 Plus Jakarta Sans，代码为 JetBrains Mono，中文回退到系统字体。原生版和 Theme Inject 用户可选中 fonts 目录的四个 TTF 文件，右键安装后重启 Codex。预览和 Codex++ 脚本已内嵌字体。
+打开 index.html，点击「复制主题」，在 Codex 设置 → 外观选择深色，导入主题串。也可直接复制 dark.txt 全文。
+图像装饰任选一种。预览页的回眸、夜装和面板按钮仅用于模拟。
 
-预览页为模拟布局。装饰依赖 Codex 桌面端的界面结构，版本更新后可能需要适配。
-${theme.license}
-`);
+1. Codex++ 用户将 ${id}-art.js 放入 %APPDATA%\\Codex++\\user_scripts，启用后重载。已有旧版请先禁用旧脚本。
+   默认回眸。将脚本开头的 artwork 从 "scene" 改为 "portrait" 可换成夜装。宽度不超过 1320px 隐藏人物，高度不超过 760px 隐藏签名。右侧面板使用梦境海报。
+2. 独立工具 Theme Inject 的主题库可导入 theme-inject.zip，提供回眸与星轨签名。该适配使用工具的固定尺寸装饰，不包含夜装与梦境面板。仅在深色下启用，切换浅色前请关闭该皮肤。
+
+${license}`);
