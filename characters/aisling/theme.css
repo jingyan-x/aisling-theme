@@ -592,12 +592,13 @@ html[data-theme='dark'] {
 
    Kettu's market lays its own opaque ground over the card and a lighter frame under its menu; the
    ground goes so the card's light shows, and the menu is a veil of the sidebar's ink, so it reads
-   as the sidebar carried into the card */
-.k-mkt-shell {
+   as the sidebar carried into the card. The market's stylesheet loads after the theme's, so these
+   rules outrank its own by specificity, not by order */
+[data-kettu-region='sheet'] .k-mkt-shell {
   background: transparent;
 }
 
-.k-mkt-shell > .mk4-rail:not([data-overlay]) {
+[data-kettu-region='sheet'] .k-mkt-shell > .mk4-rail:not([data-overlay]) {
   background: color-mix(in srgb, var(--bg-sidebar) 55%, transparent);
 }
 

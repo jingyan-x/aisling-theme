@@ -148,8 +148,6 @@ body { background: var(--bg-sidebar); color: var(--text-primary); font: 14px/1.5
 .recent small { color: var(--text-tertiary); display: block; margin-bottom: 10px; }
 .recent div { display: grid; grid-template-columns: 1fr 120px 60px; height: 32px; align-items: center; }
 .recent span { color: var(--text-tertiary); font-size: 11.5px; text-align: right; }
-.k-mkt-shell { --frame: var(--bg-hover); --line: var(--border-subtle); background: var(--bg-app); min-width: 0; height: 100%; display: flex; position: relative; overflow: hidden; }
-.mk4-rail { z-index: 1; background: var(--frame); width: 224px; height: 100%; box-shadow: inset -.5px 0 0 var(--line); flex-direction: column; flex: none; padding: 16px 10px 12px 12px; display: flex; position: relative; overflow: hidden; font-size: 13px; }
 .mk4-rail b { font-size: 14px; margin: 4px 6px 14px; }
 .mk4-rail .srch { height: 30px; border-radius: 8px; background: var(--bg-surface); color: var(--text-tertiary); padding: 0 10px; display: flex; align-items: center; margin-bottom: 10px; }
 .mk4-rail .it { height: 30px; display: flex; align-items: center; padding: 0 8px; border-radius: var(--sidebar-item-radius); color: var(--sidebar-item-fg); }
@@ -241,7 +239,11 @@ html[data-theme="dark"] .cm-gutters { background: #333338; color: #ccc; }
 [data-surface-list] small { color: var(--text-tertiary); }
 .panel b { color: var(--text-primary); }
 </style>
-<link rel="stylesheet" href="/theme.css">${s.css ? `<style>${s.css}</style>` : ""}
+<link rel="stylesheet" href="/theme.css">
+<style>/* the market's own sheet, loaded after the theme as in Kettu */
+.k-mkt-shell { --frame: var(--bg-hover); --line: var(--border-subtle); background: var(--bg-app); min-width: 0; height: 100%; display: flex; position: relative; overflow: hidden; }
+.mk4-rail { z-index: 1; background: var(--frame); width: 224px; height: 100%; box-shadow: inset -.5px 0 0 var(--line); flex-direction: column; flex: none; padding: 16px 10px 12px 12px; display: flex; position: relative; overflow: hidden; font-size: 13px; }
+</style>${s.css ? `<style>${s.css}</style>` : ""}
 </head>
 <body>
 <div data-kettu-region="app">
