@@ -65,7 +65,7 @@ html[data-theme='dark'] [data-kettu-region='sheet']::after {
   --ais-hy: 0.19;
   --ais-r: 26px;
   --ais-b: 8px;
-  --ais-top: calc(var(--title-bar, 40px) + var(--top-bar, 52px));
+  --ais-top: calc(var(--top-bar, 52px) + 12px);
   --ais-maxw: 36vw;
   --aw: min(calc((100vh - var(--ais-top) - var(--ais-b)) * var(--ais-ratio)), var(--ais-maxw));
   --ah: calc(var(--aw) / var(--ais-ratio));
@@ -184,13 +184,16 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .ke
 }
 
 /* the session's <img> fills the stage and moves its own picture out of view; it takes the portrait
-   strength read off the window slot */
+   strength read off the window slot. The stage starts under the title row, which cut her orrery off
+   in a straight line; it fades in over the stage's first strip instead (she starts below it) */
 .kettu-theme-bg[data-theme-bg-region='thread'] > .kettu-theme-bg__media {
   inset: 0;
   width: 100%;
   height: 100%;
   object-position: -400vw 0 !important;
   opacity: var(--ais-art-o, 1) !important;
+  -webkit-mask-image: linear-gradient(transparent, #000 56px);
+  mask-image: linear-gradient(transparent, #000 56px);
 }
 
 /* 夜: the black coat would sink into the night, so a cold rim light and a little lift */
@@ -569,15 +572,76 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:not(:has(
   }
 }
 
+/* ================================================================== cards
+
+   One recipe for every card that lies on her, the light or the poster, in place of flat fills: a
+   translucent ground of the mode's own ink, a slant of light across it (夜: lavender to teal; 白昼:
+   paper white to hat-teal) and a hairline with a brighter top edge. No blur of their own (a long
+   conversation has many), so scrolling costs nothing more.
+
+   The grounds are swapped through Kettu's own colour variables on the areas that hold cards, so
+   every kind of card in them follows; menus, dialogs and popovers live outside these areas and stay
+   solid, as do the bars text scrolls under. */
+:root {
+  --ais-card: rgb(255 254 250 / 76%);
+  --ais-card-soft: rgb(240 234 223 / 62%);
+  --ais-card-sheen: linear-gradient(112deg, rgb(255 255 255 / 55%), transparent 46%, rgb(198 226 231 / 24%));
+  --ais-card-ring: inset 0 0 0 1px rgb(74 58 30 / 7%);
+}
+
+html[data-theme='dark'] {
+  --ais-card: rgb(33 30 64 / 68%);
+  --ais-card-soft: rgb(41 37 77 / 52%);
+  --ais-card-sheen: linear-gradient(112deg, rgb(185 166 238 / 11%), rgb(185 166 238 / 3%) 40%, transparent 62%, rgb(111 211 207 / 7%));
+  --ais-card-ring: inset 0 0 0 1px rgb(200 188 245 / 9%), inset 0 1px 0 rgb(222 212 255 / 9%);
+}
+
+.ks-thread,
+[data-kettu-region='side-panel'] {
+  --bg-code-block: var(--ais-card);
+  --bg-subtle: var(--ais-card-soft);
+  --thread-card: var(--ais-card);
+  --code-block-ring: var(--ais-card-ring);
+  --code-block-header-bg: transparent;
+}
+
+:is(.ks-thread, [data-kettu-region='side-panel']) .markdown :is([data-math-block], [data-kettu-slot='code-block']) {
+  background-color: var(--ais-card);
+  background-image: var(--ais-card-sheen);
+  box-shadow: var(--ais-card-ring);
+}
+
+/* her words in a bubble: the bubble's own tint, let through a little */
+html[data-theme='dark'] .ks-thread {
+  --message-user-bg: rgb(62 54 98 / 78%);
+}
+
+/* the pages: their cards are bg-surface, their wells bg-subtle */
+[data-kettu-region='sheet'] :is([data-kettu-region='usage'], [data-kettu-region='overview'], [data-kettu-region='artifacts'], [data-kettu-region='routines'], [data-kettu-region='marketplace']) {
+  --card: var(--ais-card);
+  --usage-well: var(--ais-card);
+  --bg-surface: var(--ais-card);
+  --bg-subtle: var(--ais-card-soft);
+}
+
+/* (the usage table's head sticks over its rows) */
+[data-kettu-region='usage'] .k-u-bd__table thead {
+  background: color-mix(in srgb, var(--primary-from) 7%, var(--bg-app));
+}
+
 /* ================================================================== the side panel
 
    The panel beside the session (its launcher, terminals, pages, files…) has the 梦境 poster as its
-   own ground (logo and credit left as they are), on its ::after, so it comes and goes with the
-   panel. 夜 lays a night veil over it, quiet at the head and the foot; 白昼 is a soft print on
+   own ground (logo and credit left as they are), on its ::before, so it comes and goes with the
+   panel; its ::after, where Kettu (since 0.1.95) paints a flat sheet under the tabs, is one pane of
+   glass over the whole poster, tabs included, whenever a view is open. 夜 lays a night veil over it, quiet at the head and the foot; 白昼 is a soft print on
    the parchment. Framing: the poster is 9:16 and covers the panel; her face is 60% across and 29%
    down, so 60% 30% keeps it in view whether the panel crops the sides or the head and foot. */
 [data-kettu-region='side-panel'] {
   isolation: isolate;
+  /* clipped at its border's outer edge, as Kettu clips its sheets, so the poster can cover it */
+  overflow: clip;
+  overflow-clip-margin: border-box;
   --ais-glass: rgb(250 252 250 / 46%);
   --ais-glass-filter: blur(14px) saturate(1.2) brightness(1.12);
   --ais-glass-shadow: 0 0 2px rgb(246 241 231 / 90%), 0 0 5px rgb(246 241 231 / 70%);
@@ -599,11 +663,13 @@ html[data-theme='dark'] [data-kettu-region='side-panel'] {
     0 0 18px rgb(8 8 20 / 80%);
 }
 
-[data-kettu-region='side-panel']::after {
+[data-kettu-region='side-panel']::before {
   content: '';
   position: absolute;
-  inset: 0;
+  /* out over the panel's own border, which Kettu keeps clear: she showed through it as a 1px line */
+  inset: 0 calc(-1 * var(--border-width, 1px)) calc(-1 * var(--border-width, 1px));
   z-index: -1;
+  border-radius: inherit;
   pointer-events: none;
   /* 白昼: the poster keeps its colour (fading it into the parchment left it chalky); its darks are
      lifted instead, to a dusk blue that dark words still read on, under a light veil at the head
@@ -614,12 +680,27 @@ html[data-theme='dark'] [data-kettu-region='side-panel'] {
   filter: brightness(1.18) contrast(0.72) saturate(1.15);
 }
 
-html[data-theme='dark'] [data-kettu-region='side-panel']::after {
+html[data-theme='dark'] [data-kettu-region='side-panel']::before {
   background:
     linear-gradient(rgb(21 21 42 / 88%), rgb(21 21 42 / 40%) 12%, rgb(21 21 42 / 18%) 40%, rgb(21 21 42 / 22%) 70%, rgb(21 21 42 / 60%)),
     url('assets/poster-dream.webp') 60% 30% / cover no-repeat;
   filter: none;
   opacity: 1;
+}
+
+/* 夜: over a picture the greys of small print sink first, so in the panel they are a step lighter;
+   what was asked in the side chat takes the tint of her bubble in the session */
+html[data-theme='dark'] [data-kettu-region='side-panel'] {
+  --text-secondary: #D3CDE4;
+  --text-tertiary: #B9B3CE;
+  --text-disabled: #8E88A8;
+  --thread-chip: rgb(62 54 98 / 82%);
+}
+
+/* 白昼: the empty panel's note is dark on the poster's dusk blue, so it takes the full ink */
+html:not([data-theme='dark']) [data-kettu-region='side-panel'] :is(.kp-body, .kc-empty) {
+  --text-secondary: var(--text-primary);
+  --text-tertiary: var(--text-primary);
 }
 
 /* words straight on the poster (the empty panel, the side chat) get a halo close round every
@@ -634,20 +715,57 @@ html[data-theme='dark'] [data-kettu-region='side-panel']::after {
 
 /* ------------------------------------------------------------------ frosted glass
 
-   the launcher and the ground of every view in the panel; the glass dims what is behind it a
-   little, so words stay clear over the bright parts of the poster */
-[data-kettu-region='side-panel'] :is([data-surface-list], .kp-rail, .kp-files-ws__stage, .kp-doc, .kp-view) {
+   one pane over the whole panel, under everything in it (each view had a pane of its own, which
+   began below the tabs with a hard edge, and nested views stacked blur on blur). The launcher and
+   the side chat before its first question leave the poster sharp; the launcher's list alone is
+   glass there. Views drop their own grounds; the glass dims what is behind it a little, so words
+   stay clear over the bright parts of the poster */
+[data-kettu-region='side-panel']::after {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--border-width, 1px)) calc(-1 * var(--border-width, 1px));
+  z-index: -1;
+  border: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: var(--ais-glass);
+  -webkit-backdrop-filter: var(--ais-glass-filter);
+  backdrop-filter: var(--ais-glass-filter);
+}
+
+[data-kettu-region='side-panel']:is([data-kettu-pane='surfaces'], :has(> .kc-rail > .kc-scroll > .kc-empty))::after {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+[data-kettu-region='side-panel'] [data-surface-list] {
   background: var(--ais-glass);
   -webkit-backdrop-filter: var(--ais-glass-filter);
   backdrop-filter: var(--ais-glass-filter);
   text-shadow: var(--ais-glass-shadow);
 }
 
-/* one pane of glass is enough: views nested in another glass ground let it through */
-[data-kettu-region='side-panel'] :is(.kp-files-ws__stage, .kp-rail) :is(.kp-doc, .kp-rail) {
+[data-kettu-region='side-panel'] :is(.kp-rail, .kp-files-ws__stage, .kp-ftabs, .kp-doc, .kp-view) {
   background: transparent;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
+  text-shadow: var(--ais-glass-shadow);
+}
+
+/* the side chat is read at length: the veil is heavier and the blur lighter, so words are easy and
+   she is still there behind them */
+[data-kettu-region='side-panel'][data-kettu-pane='side-chat'] {
+  --ais-glass: rgb(246 241 231 / 70%);
+  --ais-glass-filter: blur(4px) saturate(1.1);
+}
+
+html[data-theme='dark'] [data-kettu-region='side-panel'][data-kettu-pane='side-chat'] {
+  --ais-glass: rgb(17 17 34 / 56%);
+  --ais-glass-filter: blur(4px) saturate(1.1);
+}
+
+[data-kettu-region='side-panel'] .kc-scroll:not(:has(> .kc-empty)) {
+  --ais-halo: var(--ais-glass-shadow);
+  text-shadow: var(--ais-glass-shadow);
 }
 
 /* CodeMirror's themes are injected with selectors of their own, so the editor is cleared firmly */
@@ -656,8 +774,7 @@ html[data-theme='dark'] [data-kettu-region='side-panel']::after {
 }
 
 /* Git, changes, artifacts and requests are built of many parts that each lay the card's grounds:
-   in those panes the grounds themselves go clear or faint, and the content under the tab bar is
-   the glass */
+   in those panes the grounds themselves go clear or faint, over the panel's glass */
 [data-kettu-region='side-panel']:is([data-pane='git'], [data-pane='diff'], [data-pane='artifacts'], [data-pane='requests']) {
   --bg-app: transparent;
   --bg-code-block: transparent;
@@ -669,9 +786,6 @@ html[data-theme='dark'] [data-kettu-region='side-panel']:is([data-pane='git'], [
 }
 
 [data-kettu-region='side-panel']:is([data-pane='git'], [data-pane='diff'], [data-pane='artifacts'], [data-pane='requests']) > :not(:first-child) {
-  background-color: var(--ais-glass);
-  -webkit-backdrop-filter: var(--ais-glass-filter);
-  backdrop-filter: var(--ais-glass-filter);
   text-shadow: var(--ais-glass-shadow);
 }
 
@@ -680,7 +794,7 @@ html[data-theme='dark'] [data-kettu-region='side-panel']:is([data-pane='git'], [
    xterm paints an opaque canvas (Kettu leaves its transparency off), so the terminal's ground is
    pure black (夜) / white (白昼) in the palette and the canvas is blended over its box (screen /
    multiply): that ground drops out, the text stays, and the box's own ground shows. In the
-   session the box keeps the code-block ground; in the panel it is glass. */
+   session the box keeps the code-block ground; in the panel the glass behind shows. */
 .kp-tbox {
   background: var(--bg-code-block);
 }
@@ -698,20 +812,10 @@ html[data-theme='dark'] .kp-tbox .xterm-screen {
   background-color: transparent !important;
 }
 
-/* in the panel the glass is the box's ::before: a backdrop filter (or a fade) on the box itself
-   would seal it off, and the canvas would blend with the glass alone, not the poster behind */
+/* in the panel the ground is the panel's glass (the box itself takes no filter or fade: that would
+   seal it off, and the canvas would blend with nothing) */
 [data-kettu-region='side-panel'] .kp-tbox {
   background: transparent;
-}
-
-[data-kettu-region='side-panel'] .kp-tbox::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: var(--ais-glass);
-  -webkit-backdrop-filter: var(--ais-glass-filter);
-  backdrop-filter: var(--ais-glass-filter);
 }
 
 /* so an unfocused split terminal dims its screen, not its box (html: to outrank Kettu's rule) */
@@ -723,9 +827,14 @@ html .kp-tview[data-split]:not([data-focused]) .kp-tbox .xterm-screen {
   opacity: 0.72;
 }
 
-/* xterm outlines its overview ruler in white when given no colour; the 1px line is clipped */
-.xterm .xterm-decoration-overview-ruler {
-  clip-path: inset(0 0 0 1px);
+/* xterm draws the edge of its overview ruler in the terminal's ground, so it takes the same blend
+   and drops out with it */
+.kp-tbox .xterm-decoration-overview-ruler {
+  mix-blend-mode: multiply;
+}
+
+html[data-theme='dark'] .kp-tbox .xterm-decoration-overview-ruler {
+  mix-blend-mode: screen;
 }
 
 /* ================================================================== sidebar */
@@ -757,7 +866,8 @@ html[data-theme='dark'] [data-kettu-region='sidebar'] {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 50px;
+  /* clear of the foot: the account row and, with several computers, Kettu's computer bar over it */
+  bottom: calc(78px * var(--ui-scale, 1));
   z-index: -1;
   width: min(240px, 100%);
   aspect-ratio: 13 / 11;
@@ -845,6 +955,30 @@ html[data-theme='dark'] {
   background: color-mix(in srgb, var(--bg-sidebar) 55%, transparent);
 }
 
+/* ================================================================== the usage page
+
+   its toolbar sticks to the top as the page scrolls and so has a solid ground across the whole
+   card, which at rest cut a flat band through the card's light. The ground is now a feathered pane
+   of glass behind the reading column alone, the only place anything scrolls under it. (Asking
+   whether the bar is stuck needs scroll-state(), which Kettu's stylesheet check refuses, and with
+   it the whole theme) */
+[data-kettu-region='sheet'] .k-u-bar {
+  background: transparent;
+}
+
+[data-kettu-region='sheet'] .k-u-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(var(--k-u-side, 24px) - 28px) -8px;
+  z-index: -1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--bg-app) 36%, transparent);
+  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: blur(22px);
+  mask-image: linear-gradient(90deg, transparent, #000 28px calc(100% - 28px), transparent), linear-gradient(#000 calc(100% - 10px), transparent);
+  mask-composite: intersect;
+}
+
 /* ================================================================== dropping files
 
    the overlay that asks for the dropped files lays the flat card colour over the whole session;
@@ -863,7 +997,9 @@ html[data-theme='dark'] {
   transition: box-shadow 220ms ease;
 }
 
+/* 夜: the cards' slant of light, fainter, on the box itself; its ground stays solid to type on */
 html[data-theme='dark'] .kettu-composer .ui-ccc__write {
+  background-image: linear-gradient(112deg, rgb(185 166 238 / 7%), transparent 46%, rgb(111 211 207 / 5%));
   box-shadow: 0 12px 32px -20px rgb(5 4 22 / 80%);
 }
 

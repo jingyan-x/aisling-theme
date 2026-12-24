@@ -8,7 +8,7 @@
 // <out-prefix>-<name>/NNNN-<ms>.jpg) | {"trace":"name","ms":1500,"during":[steps…]} (a DevTools
 // performance trace, to <out-prefix>-<name>.json) | {"session":true} (opens the conversation copied
 // in with KETTU_SHOT_SESSION, see below). Screenshots go to <out-prefix>-<name>.png.
-// KETTU_SHOT_ZOOM sets the zoom, KETTU_SHOT_OPTIONS the theme options (JSON, as Kettu stores them).
+// KETTU_SHOT_DEADLINE (seconds, 90) ends a run that hangs. KETTU_SHOT_ZOOM sets the zoom, KETTU_SHOT_OPTIONS the theme options (JSON, as Kettu stores them).
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -74,8 +74,20 @@ if (process.env.KETTU_SHOT_SESSION) {
 }
 
 const port = 9300 + Math.floor(Math.random() * 400);
-const proc = spawn(EXE, [`--user-data-dir=${ud}`, `--remote-debugging-port=${port}`], { stdio: "ignore", detached: false });
+// (Windows stops drawing a window that another one covers, and a screenshot of it then never comes)
+const proc = spawn(EXE, [
+  `--user-data-dir=${ud}`, `--remote-debugging-port=${port}`,
+  "--disable-features=CalculateNativeWinOcclusion", "--disable-backgrounding-occluded-windows", "--disable-renderer-backgrounding",
+], { stdio: "ignore", detached: false });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// never leave an instance behind when a call to it does not come back
+setTimeout(() => {
+  console.error("kettu-shot: gave up after its deadline");
+  spawn("taskkill", ["/PID", String(proc.pid), "/T", "/F"], { stdio: "ignore" }).on("exit", () => setTimeout(() => {
+    try { fs.rmSync(ud, { recursive: true, force: true }); } catch {}
+    process.exit(2);
+  }, 1500));
+}, Number(process.env.KETTU_SHOT_DEADLINE ?? 90) * 1000).unref();
 
 async function json(p) {
   for (let i = 0; i < 60; i++) {
@@ -115,8 +127,25 @@ try {
     if (!page) await sleep(500);
   }
   if (!page) throw new Error("No Kettu window found");
-  const c = client(page.webSocketDebuggerUrl);
-  await c.ready;
+  // Kettu may load its page a second time soon after it starts, and a connection made before that
+  // never answers again: take one only once it has answered, with the app drawn, three times running
+  let c;
+  for (let good = 0, tries = 0; good < 3 && tries < 40; tries++) {
+    if (!c) { c = client(page.webSocketDebuggerUrl); await Promise.race([c.ready, sleep(3000)]); }
+    const drawn = await Promise.race([
+      c.send("Runtime.evaluate", { expression: "!!document.querySelector('[data-kettu-region=sheet]')", returnByValue: true }).then((r) => r.result?.value, () => null),
+      sleep(2500).then(() => null),
+    ]);
+    if (drawn === null) { c.close(); c = null; good = 0; }
+    else good = drawn ? good + 1 : 0;
+    await sleep(900);
+  }
+  if (!c) throw new Error("Kettu's page does not answer");
+  // Kettu drops a theme it finds a mistake in (one rule its stylesheet check does not know is
+  // enough) and shows its own look instead: say so rather than photograph that
+  const want = theme[mode]?.colors?.["bg-app"]?.toLowerCase();
+  const got = (await c.send("Runtime.evaluate", { expression: "getComputedStyle(document.documentElement).getPropertyValue('--bg-app').trim().toLowerCase()", returnByValue: true })).result?.value;
+  if (want && got !== want) throw new Error(`Kettu refused the theme (--bg-app is ${got}, not ${want}): check theme.css`);
   const ev = async (expr) => (await c.send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true })).result?.value;
   const run = async (s) => {
     if (s.wait) await sleep(s.wait);
