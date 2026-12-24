@@ -26,7 +26,7 @@ fs.writeFileSync(path.join(ud, "settings.json"), JSON.stringify({
   version: 1, agentRegistrationVersion: 1, initialSetup: { done: true }, onboarding: { done: true, step: "agents" },
   general: { language: "zh-CN", openAtLogin: false, background: false, trayIcon: false, restoreLastSession: false, defaultAgent: "claude-code" },
   agents: { "claude-code": { enabled: true } },
-  appearance: { theme: mode, colorTheme: slug, reduceMotion: "never", zoom: Number(process.env.KETTU_SHOT_ZOOM ?? 1) },
+  appearance: { theme: mode, colorTheme: slug, zoom: Number(process.env.KETTU_SHOT_ZOOM ?? 1) },
 }));
 // KETTU_SHOT_OPTIONS='{"signature":"gold"}': the theme's options, as Kettu stores them
 if (process.env.KETTU_SHOT_OPTIONS) {

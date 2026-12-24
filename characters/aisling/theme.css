@@ -469,13 +469,15 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread']:has(> .ke
 
    The new-session page shows her too, in the same place, with her decor beneath her: both on the
    page's frame (the box holding its top bar and its composer), its ::before the decor and its
-   ::after her, under the page and its ambient light (the card is an isolated stack). Only while
+   ::after her. Isolate the frame so both layers sit above Kettu's opaque .kettu-sheet::after
+   and behind the page controls. Only while
    Kettu shows theme backgrounds (the window slot is there). The page is told by that frame, which a
    session's card has not (a session's card holds .ks-session), so asking it costs a session nothing.
    The other pages (market, overview, usage, artifacts, routines…) lay wide columns of cards and
    words where she stands, her face would go under them, so they keep the light alone. */
 .kettu-theme-bg[data-theme-bg-region='window'] ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage) {
   position: relative;
+  isolation: isolate;
 }
 
 .kettu-theme-bg[data-theme-bg-region='window'] ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::before,
