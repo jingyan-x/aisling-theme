@@ -54,7 +54,7 @@ html[data-theme='dark'] [data-kettu-region='sheet']::after {
      --ais-r / --ais-b  her right and bottom insets from the window's edges
      --aw / --ah        the picture's size: from just under the top bar to the window's foot, at
                         its own ratio, no wider than --ais-maxw
-     --fx / --fy        her face, from the window's right and top edges (for the decor)
+     --fx / --fy        her face, from the right and bottom edges (for the decor)
    Kept on the app, so everything that shows her (the session and the pages without one) shares
    one set (declared again on its children too, so a child that takes another picture works its
    sizes out afresh). */
@@ -69,8 +69,6 @@ html[data-theme='dark'] [data-kettu-region='sheet']::after {
   --ais-maxw: 36vw;
   --aw: min(calc((100vh - var(--ais-top) - var(--ais-b)) * var(--ais-ratio)), var(--ais-maxw));
   --ah: calc(var(--aw) / var(--ais-ratio));
-  --fx: calc(var(--ais-r) + var(--aw) * (1 - var(--ais-hx)));
-  --fy: calc(100vh - var(--ais-b) - var(--ah) + var(--ah) * var(--ais-hy));
 }
 
 html[data-theme='dark'] [data-kettu-region='app'],
@@ -88,6 +86,30 @@ html[data-theme='dark'] [data-kettu-region='app'] > * {
   --ais-ratio: 0.864;
   --ais-r: 8px;
   --ais-maxw: 50vw;
+}
+
+/* During split close Kettu translates #content and counter-translates .kp-main-col.
+   Fixed backgrounds then use their own box as the origin. The thread starts below
+   the header, but it shares the new-session frame's right and bottom insets. */
+.kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .kettu-theme-bg[data-theme-bg-region='thread'],
+.kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage),
+.kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content [data-kettu-region='sheet']::after {
+  --ais-inset: calc(var(--frame-gap, 8px) + var(--border-width, 1px));
+}
+
+[data-kettu-region='app'] > *,
+.kettu-theme-bg[data-theme-bg-region='thread'],
+[data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage) {
+  --ais-x: calc(var(--ais-r) - var(--ais-inset, 0px));
+  --ais-y: calc(var(--ais-b) - var(--ais-inset, 0px));
+  --fx: calc(var(--ais-x) + var(--aw) * (1 - var(--ais-hx)));
+  --fy: calc(var(--ais-y) + var(--ah) * (1 - var(--ais-hy)));
+}
+
+/* Only the first light is fixed to the window. */
+.kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content [data-kettu-region='sheet']::after {
+  background-size: 100vw 100vh, auto, auto;
+  background-position: right calc(-1 * var(--ais-inset)) bottom calc(-1 * var(--ais-inset)), 0 0, 0 0;
 }
 
 /* the portrait strength option (白昼's) sets the window slot's opacity; it is read back here, in
@@ -170,7 +192,7 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .ke
    and still however the panel opens and closes, and the panel simply covers her. */
 .kettu-theme-bg[data-theme-bg-region='window'] ~ * .kettu-pane-area .kettu-theme-bg__media,
 .kettu-theme-bg[data-theme-bg-region='window'] ~ * .kettu-pane-area > [data-panel]:not(#content) {
-  background: url('assets/standee-day.webp') right var(--ais-r) top calc(100vh - var(--ais-b) - var(--ah)) / var(--aw) var(--ah) no-repeat fixed;
+  background: url('assets/standee-day.webp') right var(--ais-x) bottom var(--ais-y) / var(--aw) var(--ah) no-repeat fixed;
 }
 
 html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window'] ~ * .kettu-pane-area .kettu-theme-bg__media,
@@ -448,9 +470,9 @@ html:not([data-theme='dark']) .kettu-theme-bg[data-theme-bg-region='window'] ~ *
   --d: calc(var(--aw) * 1.22);
   --g: calc(var(--d) * 0.62);
   background:
-    url('assets/standee-day.webp') right var(--ais-r) top calc(100vh - var(--ais-b) - var(--ah)) / var(--aw) var(--ah) no-repeat fixed,
-    url('assets/decor/rings-day.svg') right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2) / var(--d) var(--d) no-repeat fixed,
-    radial-gradient(closest-side, rgb(255 253 246 / 92%), rgb(214 233 236 / 50%) 48%, transparent 100%) right calc(var(--fx) - var(--g) / 2) top calc(var(--fy) - var(--g) / 2) / var(--g) var(--g) no-repeat fixed;
+    url('assets/standee-day.webp') right var(--ais-x) bottom var(--ais-y) / var(--aw) var(--ah) no-repeat fixed,
+    url('assets/decor/rings-day.svg') right calc(var(--fx) - var(--d) / 2) bottom calc(var(--fy) - var(--d) / 2) / var(--d) var(--d) no-repeat fixed,
+    radial-gradient(closest-side, rgb(255 253 246 / 92%), rgb(214 233 236 / 50%) 48%, transparent 100%) right calc(var(--fx) - var(--g) / 2) bottom calc(var(--fy) - var(--g) / 2) / var(--g) var(--g) no-repeat fixed;
 }
 
 html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread']:has(> .kettu-theme-bg__media:not([style*='object-fit: cover']))::before {
@@ -463,9 +485,9 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread']:has(> .ke
   pointer-events: none;
   opacity: min(1, calc(var(--ais-art-o, 1) * 100));
   background:
-    url('assets/decor/rings-night.svg') right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2) / var(--d) var(--d) no-repeat fixed,
-    url('assets/decor/eclipse-night.svg') right calc(var(--fx) - var(--e) / 2) top calc(var(--fy) - var(--e) / 2) / var(--e) var(--e) no-repeat fixed,
-    radial-gradient(closest-side, rgb(140 120 210 / 32%), transparent 100%) right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2) / var(--d) var(--d) no-repeat fixed;
+    url('assets/decor/rings-night.svg') right calc(var(--fx) - var(--d) / 2) bottom calc(var(--fy) - var(--d) / 2) / var(--d) var(--d) no-repeat fixed,
+    url('assets/decor/eclipse-night.svg') right calc(var(--fx) - var(--e) / 2) bottom calc(var(--fy) - var(--e) / 2) / var(--e) var(--e) no-repeat fixed,
+    radial-gradient(closest-side, rgb(140 120 210 / 32%), transparent 100%) right calc(var(--fx) - var(--d) / 2) bottom calc(var(--fy) - var(--d) / 2) / var(--d) var(--d) no-repeat fixed;
 }
 
 /* ------------------------------------------------------------------ pages without a session
@@ -494,7 +516,7 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='thread']:has(> .ke
 
 .kettu-theme-bg[data-theme-bg-region='window'] ~ * [data-kettu-region='sheet'] > div:not(.ks-session):has(> .ks-session-stage)::after {
   z-index: -1;
-  background: url('assets/standee-day.webp') right var(--ais-r) top calc(100vh - var(--ais-b) - var(--ah)) / var(--aw) var(--ah) no-repeat fixed;
+  background: url('assets/standee-day.webp') right var(--ais-x) bottom var(--ais-y) / var(--aw) var(--ah) no-repeat fixed;
   opacity: var(--ais-art-o, 1);
 }
 
@@ -507,9 +529,9 @@ html:not([data-theme='dark']) .kettu-theme-bg[data-theme-bg-region='window'] ~ *
     url('assets/decor/rings-day.svg'),
     radial-gradient(closest-side, rgb(255 253 246 / 92%), rgb(214 233 236 / 50%) 48%, transparent 100%);
   background-position:
-    right var(--ais-r) top calc(100vh - var(--ais-b) - var(--ah)),
-    right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2),
-    right calc(var(--fx) - var(--g) / 2) top calc(var(--fy) - var(--g) / 2);
+    right var(--ais-x) bottom var(--ais-y),
+    right calc(var(--fx) - var(--d) / 2) bottom calc(var(--fy) - var(--d) / 2),
+    right calc(var(--fx) - var(--g) / 2) bottom calc(var(--fy) - var(--g) / 2);
   background-size: var(--aw) var(--ah), var(--d) var(--d), var(--g) var(--g);
   background-repeat: no-repeat;
   background-attachment: fixed;
@@ -538,9 +560,9 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .ke
     url('assets/decor/eclipse-night.svg'),
     radial-gradient(closest-side, rgb(140 120 210 / 32%), transparent 100%);
   background-position:
-    right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2),
-    right calc(var(--fx) - var(--e) / 2) top calc(var(--fy) - var(--e) / 2),
-    right calc(var(--fx) - var(--d) / 2) top calc(var(--fy) - var(--d) / 2);
+    right calc(var(--fx) - var(--d) / 2) bottom calc(var(--fy) - var(--d) / 2),
+    right calc(var(--fx) - var(--e) / 2) bottom calc(var(--fy) - var(--e) / 2),
+    right calc(var(--fx) - var(--d) / 2) bottom calc(var(--fy) - var(--d) / 2);
   background-size: var(--d) var(--d), var(--e) var(--e), var(--d) var(--d);
 }
 
