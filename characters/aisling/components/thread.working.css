@@ -1,0 +1,106 @@
+/* An eclipse in place of Kettu's dots, in one shape: the crescent of light a moon leaves uncovered.
+   It goes round while the agent works (calm in thought, brisk at a tool, slow and dim while the
+   model is awaited, amber once that takes long). When it is your turn the moon stands dead centre:
+   an even ring of gold, still. */
+:scope {
+  --light: #cdb8f6;
+  --gold: #f0cf82;
+  --late: #f0c46a;
+}
+
+:scope[data-mode='light'] {
+  --light: #1d6b80;
+  --gold: #b07d1c;
+  --late: #a8750f;
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: calc(20px * var(--ui-scale));
+  margin-top: 16px;
+  color: var(--text-secondary);
+  font-size: calc(12.5px * var(--ui-scale));
+  white-space: nowrap;
+}
+
+.sun {
+  flex: none;
+  width: calc(18px * var(--ui-scale));
+  height: calc(18px * var(--ui-scale));
+  overflow: visible;
+}
+
+.crescent {
+  fill: var(--light);
+  transform-origin: 9px 9px;
+}
+
+.annulus {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.7;
+}
+
+.sun[data-pace='slow'] {
+  opacity: 0.6;
+}
+
+.sun[data-late='true'] {
+  --light: var(--late);
+  opacity: 1;
+}
+
+.words {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+[data-waiting='true'] .words {
+  color: var(--attention);
+  font-weight: 600;
+}
+
+.count {
+  color: var(--text-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.idle[data-late='true'] {
+  color: var(--late);
+}
+
+.error {
+  overflow: hidden;
+  margin-left: calc(26px * var(--ui-scale));
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  font-size: calc(11.5px * var(--ui-scale));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes ais-round {
+  to { rotate: 1turn; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope .crescent {
+    animation: ais-round 2.8s linear infinite;
+  }
+
+  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope [data-pace='brisk'] .crescent {
+    animation-duration: 1.5s;
+  }
+
+  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope [data-pace='slow'] .crescent {
+    animation-duration: 6s;
+  }
+}
+
+@media (forced-colors: active) {
+  .crescent { fill: CanvasText; }
+  .annulus { stroke: CanvasText; }
+}

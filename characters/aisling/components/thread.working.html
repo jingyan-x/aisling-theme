@@ -1,0 +1,25 @@
+<div class="line" data-waiting="{waiting}">
+  <svg
+    class="sun"
+    viewBox="0 0 18 18"
+    aria-hidden="true"
+    data-pace="{phase == 'waiting_model' || phase == 'waiting_background' ? 'slow' : (phase == 'thinking' ? 'calm' : 'brisk')}"
+    data-late="{silent.seconds > 20}"
+  >
+    <path
+      class="crescent"
+      k-if="!waiting"
+      fill-rule="evenodd"
+      d="M9 1.75a7.25 7.25 0 1 1 0 14.5a7.25 7.25 0 1 1 0-14.5ZM10.1 2.85a6.15 6.15 0 1 0 0 12.3a6.15 6.15 0 1 0 0-12.3Z"
+    />
+    <circle class="annulus" k-if="waiting" cx="9" cy="9" r="6.4" />
+  </svg>
+  <span class="words">{label}</span>
+  <span class="count" k-if="since != null">{since | span}</span>
+  <span class="count" k-if="tokens">↓ {tokens | tokens}</span>
+  <span class="count" k-if="thinkingTokens && phase == 'thinking'" k-fold="1"
+    >{lang == 'zh-CN' ? '思考约 ' : 'thought ~'}{thinkingTokens | tokens}</span
+  >
+  <span class="count idle" k-if="silent" data-late="{silent.seconds > 20}">{lang == 'zh-CN' ? '已等 ' : 'idle '}{silent.seconds | clock}</span>
+</div>
+<div class="error" k-if="silent.error" title="{silent.error}">{silent.error}</div>

@@ -5,7 +5,9 @@
 //     palette.light|dark (palette roles), colors.light|dark (final colour keys) and css (a file
 //     appended to theme.css). Give a variant a name with its own ASCII words: Kettu derives the
 //     installed theme's id from them, so it installs beside the main theme instead of over it.
-// The character folder holds character.json (palette + art recipe), theme.css and decor templates.
+// The character folder holds character.json (palette + art recipe), theme.css, decor templates,
+// ornaments (pictures, drawn by tools/scroll.mjs) and components (the parts of
+// Kettu it draws itself).
 import fs from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
@@ -461,6 +463,7 @@ if (fs.existsSync(path.join(charDir, "fonts"))) {
     fs.copyFileSync(path.join(charDir, "fonts", f), path.join(assets, "fonts", f));
 }
 renderDecor();
+if (fs.existsSync(path.join(charDir, "ornaments"))) fs.cpSync(path.join(charDir, "ornaments"), path.join(assets, "decor"), { recursive: true });
 const previewFile = await preview();
 
 const light = colorsFor(spec.palette.light, "light");
@@ -499,6 +502,9 @@ const theme = {
 fs.writeFileSync(path.join(out, "theme.json"), JSON.stringify(theme, null, 2) + "\n");
 fs.copyFileSync(path.join(charDir, "theme.css"), path.join(out, "theme.css"));
 if (variant?.css) fs.appendFileSync(path.join(out, "theme.css"), "\n" + fs.readFileSync(path.join(charDir, variant.css), "utf8"));
+
+// the parts of Kettu this theme draws itself
+if (fs.existsSync(path.join(charDir, "components"))) fs.cpSync(path.join(charDir, "components"), path.join(out, "components"), { recursive: true });
 
 // decor templates are rendered for both modes; drop the renders the stylesheet never uses
 {

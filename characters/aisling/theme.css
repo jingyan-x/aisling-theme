@@ -367,12 +367,14 @@ html .kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > #content 
   background-color: var(--bg-desk, var(--bg-sidebar));
 }
 
-/* Paint the gap and the outside of the card's two right corners together. */
-.kettu-pane-area:not([data-glide]) > [data-panel]:not(#content) {
+/* Paint the gap and the outside of the card's two right corners together. (Not while the panel is
+   maximized: Kettu then lays it over the whole pane area, which must stay its nearest positioned
+   box, or it keeps its narrow width.) */
+.kettu-pane-area:not([data-glide]) > [data-panel]:not(#content, :has(.kp-pane[data-maximized])) {
   position: relative;
 }
 
-.kettu-pane-area:not([data-glide-ready='overlay']) > [data-panel]:not(#content)::before {
+.kettu-pane-area:not([data-glide-ready='overlay']) > [data-panel]:not(#content, :has(.kp-pane[data-maximized]))::before {
   content: '';
   position: absolute;
   inset: 0 calc(100% + var(--sheet-gap)) 0 auto;
@@ -511,8 +513,8 @@ html[data-theme='dark'] .ks-thread {
   /* clipped at its border's outer edge, as Kettu clips its sheets, so the poster can cover it */
   overflow: clip;
   overflow-clip-margin: border-box;
-  --ais-glass: rgb(250 252 250 / 46%);
-  --ais-glass-filter: blur(14px) saturate(1.2) brightness(1.12);
+  --ais-glass: rgb(250 252 250 / 36%);
+  --ais-glass-filter: blur(12px) saturate(1.2) brightness(1.12);
   --ais-glass-shadow: 0 0 2px rgb(246 241 231 / 90%), 0 0 5px rgb(246 241 231 / 70%);
   --ais-halo:
     0 0 1px rgb(246 241 231 / 100%),
@@ -522,8 +524,8 @@ html[data-theme='dark'] .ks-thread {
 }
 
 html[data-theme='dark'] [data-kettu-region='side-panel'] {
-  --ais-glass: rgb(29 29 54 / 26%);
-  --ais-glass-filter: blur(10px) saturate(1.15) brightness(0.78);
+  --ais-glass: rgb(29 29 54 / 18%);
+  --ais-glass-filter: blur(9px) saturate(1.15) brightness(0.82);
   --ais-glass-shadow: 0 0 2px rgb(8 8 20 / 85%), 0 1px 4px rgb(8 8 20 / 60%);
   --ais-halo:
     0 0 1px rgb(8 8 20 / 100%),
@@ -560,10 +562,16 @@ html[data-theme='dark'] [data-kettu-region='side-panel']::before {
 /* 夜: over a picture the greys of small print sink first, so in the panel they are a step lighter;
    what was asked in the side chat takes the tint of her bubble in the session */
 html[data-theme='dark'] [data-kettu-region='side-panel'] {
-  --text-secondary: #D3CDE4;
-  --text-tertiary: #B9B3CE;
-  --text-disabled: #8E88A8;
+  --text-secondary: #E0DBEE;
+  --text-tertiary: #CDC8DF;
+  --text-disabled: #9A94B4;
   --thread-chip: rgb(62 54 98 / 82%);
+}
+
+/* 白昼: the same the other way, a step darker, now that the glass lets more of the poster through */
+html:not([data-theme='dark']) [data-kettu-region='side-panel'] {
+  --text-secondary: #34404C;
+  --text-tertiary: #3E4B57;
 }
 
 /* 白昼: the empty panel's note is dark on the poster's dusk blue, so it takes the full ink */
@@ -608,7 +616,8 @@ html:not([data-theme='dark']) [data-kettu-region='side-panel'] :is(.kp-body, .kc
   backdrop-filter: none;
 }
 
-[data-kettu-region='side-panel'] [data-surface-list] {
+/* (the plain list of Kettu before 0.1.112; its cards are laid out under "the launcher" below) */
+[data-kettu-region='side-panel'] [data-surface-list]:not(.ksc-list) {
   background: var(--ais-glass);
   -webkit-backdrop-filter: var(--ais-glass-filter);
   backdrop-filter: var(--ais-glass-filter);
@@ -618,6 +627,201 @@ html:not([data-theme='dark']) [data-kettu-region='side-panel'] :is(.kp-body, .kc
 [data-kettu-region='side-panel'] :is(.kp-rail, .kp-files-ws__stage, .kp-ftabs, .kp-doc, .kp-view) {
   background: transparent;
   text-shadow: var(--ais-glass-shadow);
+}
+
+/* ------------------------------------------------------------------ the launcher
+
+   Kettu (0.1.112) opens the panel on two columns of tall cards from 96px down, which is just where
+   her face is. Here they are a low shelf at the panel's foot: three across, their pictures cut to a
+   strip, on one pane of glass in an old gold line, with the composer's whiplash at its corner. She
+   stands clear above it, and the poster's credit below. Kettu's five washes (brown, blue, purple…)
+   become inks of this palette. In a wide panel the six stand in one row. */
+[data-kettu-region='side-panel'] .ksc {
+  --shelf-ink: rgb(255 253 247 / 54%);
+  --shelf-ink-hover: rgb(255 253 247 / 90%);
+  --shelf-line: rgb(150 122 62 / 26%);
+  --shelf-line-hover: rgb(160 124 46 / 72%);
+  --shelf-gold: rgb(160 128 62 / 55%);
+  --shelf-glass: rgb(248 244 235 / 42%);
+  --shelf-shadow: 0 18px 44px -18px rgb(38 49 61 / 46%);
+  padding: 20px 20px 46px;
+}
+
+html[data-theme='dark'] [data-kettu-region='side-panel'] .ksc {
+  --shelf-ink: rgb(20 19 43 / 42%);
+  --shelf-ink-hover: rgb(38 34 72 / 78%);
+  --shelf-line: rgb(214 200 250 / 11%);
+  --shelf-line-hover: rgb(232 199 116 / 62%);
+  --shelf-gold: rgb(218 188 128 / 38%);
+  --shelf-glass: rgb(19 18 40 / 34%);
+  --shelf-shadow: 0 22px 54px -16px rgb(4 4 16 / 82%);
+}
+
+/* the room above takes all there is, so the shelf sits at the foot (and still scrolls when short) */
+[data-kettu-region='side-panel'] .ksc::before {
+  flex: 1 0 0px;
+}
+
+[data-kettu-region='side-panel'] .ksc-list {
+  position: relative;
+  max-width: calc(560px * var(--ui-scale, 1));
+  padding: 9px;
+  border-radius: 15px;
+  background: var(--shelf-glass);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2);
+  box-shadow: inset 0 0 0 1px var(--shelf-gold), var(--shelf-shadow);
+}
+
+[data-kettu-region='side-panel'] .ksc-list::after {
+  content: '';
+  position: absolute;
+  left: -20px;
+  bottom: -24px;
+  width: 236px;
+  height: 104px;
+  pointer-events: none;
+  background: url('assets/decor/scroll-day.webp') center / 100% 100% no-repeat;
+}
+
+html[data-theme='dark'] [data-kettu-region='side-panel'] .ksc-list::after {
+  background-image: url('assets/decor/scroll-night.webp');
+}
+
+[data-kettu-region='side-panel'] .ksc-cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+[data-kettu-region='side-panel'] .ksc-card {
+  border-radius: 8px;
+  background: var(--shelf-ink);
+  box-shadow: inset 0 0 0 1px var(--shelf-line);
+  transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+[data-kettu-region='side-panel'] .ksc-card:not([aria-disabled='true']):is(:hover, :focus-visible) {
+  background: var(--shelf-ink-hover);
+  box-shadow: inset 0 0 0 1px var(--shelf-line-hover), 0 0 22px -8px var(--shelf-line-hover);
+}
+
+[data-kettu-region='side-panel'] .ksc-card .ksc-foot {
+  gap: 6px;
+  height: calc(31px * var(--ui-scale, 1));
+  padding: 0 9px;
+  background: transparent;
+}
+
+[data-kettu-region='side-panel'] .ksc-foot__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* the pictures, a strip 50px high: what they tell (the folder, the first files, the branch) stays */
+[data-kettu-region='side-panel'] .ksc-card .ksc-picture {
+  --launch-terminal: #6d7f8c;
+  --launch-browser: #3f7fa8;
+  --launch-files: #b8892b;
+  --launch-git: #6b4aa6;
+  --launch-artifacts: #b06a86;
+  --launch-devices: #1d6b80;
+  --paper: rgb(255 254 250 / 84%);
+  --lift: 0 0 0 1px rgb(74 58 30 / 10%), 0 2px 8px rgb(38 49 61 / 10%);
+  height: calc(50px * var(--ui-scale, 1));
+  background: linear-gradient(color-mix(in srgb, var(--hue) 10%, transparent), color-mix(in srgb, var(--hue) 26%, transparent));
+  line-height: calc(15px * var(--ui-scale, 1));
+}
+
+html[data-theme='dark'] [data-kettu-region='side-panel'] .ksc-card .ksc-picture {
+  --launch-terminal: #8f8ab8;
+  --launch-browser: #86aef0;
+  --launch-files: #e0b75a;
+  --launch-git: #b9a6ee;
+  --launch-artifacts: #dfa3c2;
+  --launch-devices: #6fd3cf;
+  --paper: rgb(27 25 54 / 88%);
+  --lift: 0 0 0 1px rgb(214 200 250 / 12%), 0 3px 10px rgb(4 4 16 / 34%);
+}
+
+[data-kettu-region='side-panel'] .ksc-card .ksc-paper {
+  inset: calc(9px * var(--ui-scale, 1)) 10px -8px;
+  border-radius: 6px 6px 0 0;
+}
+
+[data-kettu-region='side-panel'] .ksc-card .ksc-paper:not(.ksc-web) {
+  padding: 5px 8px;
+}
+
+[data-kettu-region='side-panel'] .ksc-card .ksc-blank {
+  gap: 6px;
+  padding-top: 9px;
+}
+
+[data-kettu-region='side-panel'] .ksc-card .ksc-web > .ksc-web__bar {
+  height: 14px;
+}
+
+[data-kettu-region='side-panel'] .ksc-card .ksc-web > .ksc-web__page {
+  gap: 5px;
+  padding: 6px 7px;
+}
+
+[data-kettu-region='side-panel'] .ksc-card .ksc-web__page i::before {
+  width: 12px;
+  height: 12px;
+}
+
+[data-kettu-region='side-panel'] .ksc-card .ksc-sheet {
+  top: calc(9px * var(--ui-scale, 1));
+}
+
+[data-kettu-region='side-panel'] .ksc-card .ksc-phone {
+  top: calc(8px * var(--ui-scale, 1));
+}
+
+[data-kettu-region='side-panel'] .ksc-card .ksc-tablet {
+  top: calc(15px * var(--ui-scale, 1));
+}
+
+/* the two little screens are the one bright thing on the shelf: they step back into it */
+[data-kettu-region='side-panel'] .ksc-card:not([aria-disabled='true']) .ksc-devices {
+  opacity: 0.8;
+}
+
+/* what is not a card (requests, plugins, this session's artifacts) follows under a gold thread; a
+   long list scrolls in place, so the shelf never climbs up to her */
+[data-kettu-region='side-panel'] .ksc-cards + .ksc-rows {
+  margin-top: 8px;
+  padding-top: 5px;
+  max-height: calc(158px * var(--ui-scale, 1));
+  overflow-y: auto;
+  background: linear-gradient(90deg, transparent, var(--shelf-gold) 18% 82%, transparent) top / 100% 1px no-repeat;
+}
+
+/* (a card that cannot be picked is grey, and its tooltip says why: no room for both in words) */
+@container (width < 560px) {
+  [data-kettu-region='side-panel'] .ksc-foot__why {
+    display: none;
+  }
+}
+
+@container (width <= 420px) {
+  [data-kettu-region='side-panel'] .ksc-card kbd {
+    display: none;
+  }
+}
+
+@container (width >= 820px) {
+  [data-kettu-region='side-panel'] .ksc-list {
+    max-width: calc(860px * var(--ui-scale, 1));
+  }
+
+  [data-kettu-region='side-panel'] .ksc-cards {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
 
 /* the side chat is read at length: the veil is heavier and the blur lighter, so words are easy and
@@ -858,24 +1062,112 @@ html[data-theme='dark'] {
 
 /* ================================================================== composer */
 
-/* 白昼: a faint hat-teal glow round the composer at rest, brighter when it has the focus */
-.kettu-composer .ui-ccc__write {
-  box-shadow:
-    0 10px 28px -22px rgb(43 49 50 / 50%),
-    0 8px 36px -14px rgb(29 107 128 / 24%);
-  transition: box-shadow 220ms ease;
+/* The composer: a plain box like the cards round it, in a fine gold line, with a gold whiplash at
+   its bottom left corner. With the focus the line brightens and a little candlelight falls from the
+   top right; nothing else moves. */
+.kettu-composer {
+  --composer-border: rgb(150 122 62 / 34%);
 }
 
-/* 夜: the cards' slant of light, fainter, on the box itself; its ground stays solid to type on */
+.kettu-composer:focus-within {
+  --composer-border: rgb(176 142 70 / 66%);
+}
+
+html[data-theme='dark'] .kettu-composer {
+  --composer-border: rgb(205 185 138 / 24%);
+}
+
+html[data-theme='dark'] .kettu-composer:focus-within {
+  --composer-border: rgb(226 200 146 / 52%);
+}
+
+.kettu-composer > .ui-ccc > .ui-ccc__body {
+  box-shadow: 0 0 0 1px var(--composer-border), 0 14px 34px -22px rgb(43 49 50 / 50%);
+  transition: box-shadow 480ms ease;
+}
+
+.kettu-composer:focus-within > .ui-ccc > .ui-ccc__body {
+  box-shadow: 0 0 0 1px var(--composer-border), 0 0 44px -16px rgb(214 160 70 / 46%);
+}
+
+html[data-theme='dark'] .kettu-composer > .ui-ccc > .ui-ccc__body {
+  box-shadow: 0 0 0 1px var(--composer-border), 0 14px 34px -20px rgb(5 4 22 / 85%);
+}
+
+html[data-theme='dark'] .kettu-composer:focus-within > .ui-ccc > .ui-ccc__body {
+  box-shadow: 0 0 0 1px var(--composer-border), 0 0 46px -14px rgb(243 190 112 / 30%);
+}
+
+.kettu-composer .ui-ccc__write {
+  box-shadow: none;
+}
+
 html[data-theme='dark'] .kettu-composer .ui-ccc__write {
   background-image: linear-gradient(112deg, rgb(185 166 238 / 7%), transparent 46%, rgb(111 211 207 / 5%));
-  box-shadow: 0 12px 32px -20px rgb(5 4 22 / 80%);
 }
 
 .kettu-composer:focus-within .ui-ccc__write {
-  box-shadow:
-    0 0 0 3px var(--primary-highlight),
-    0 14px 34px -20px color-mix(in srgb, var(--primary-from) 55%, transparent);
+  background-image: radial-gradient(380px 130px at 100% 0, rgb(240 194 110 / 13%), transparent 78%);
+}
+
+html[data-theme='dark'] .kettu-composer:focus-within .ui-ccc__write {
+  background-image:
+    radial-gradient(380px 130px at 100% 0, rgb(255 190 116 / 11%), transparent 78%),
+    linear-gradient(112deg, rgb(185 166 238 / 7%), transparent 46%, rgb(111 211 207 / 5%));
+}
+
+.kettu-composer::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  left: calc(-1 * min(20px, 3.39%));
+  bottom: 0;
+  width: min(236px, 40%);
+  aspect-ratio: 236 / 104;
+  translate: 0 23.08%;
+  pointer-events: none;
+  background: url('assets/decor/scroll-day.webp') left bottom / 100% auto no-repeat;
+  transition: filter 480ms ease;
+}
+
+html[data-theme='dark'] .kettu-composer::after {
+  background-image: url('assets/decor/scroll-night.webp');
+}
+
+.kettu-composer:focus-within::after {
+  filter: brightness(1.16) saturate(1.12);
+}
+
+[data-kettu-pane='side-chat'] .kettu-composer::after {
+  display: none;
+}
+
+/* its echo at the corner across, the same line turned about, smaller */
+.kettu-composer > .ui-ccc::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  right: calc(-1 * min(12px, 2.03%));
+  top: 0;
+  width: min(142px, 24%);
+  aspect-ratio: 236 / 104;
+  translate: 0 -23.08%;
+  rotate: 180deg;
+  pointer-events: none;
+  background: url('assets/decor/scroll-day.webp') left bottom / 100% auto no-repeat;
+  transition: filter 480ms ease;
+}
+
+html[data-theme='dark'] .kettu-composer > .ui-ccc::after {
+  background-image: url('assets/decor/scroll-night.webp');
+}
+
+.kettu-composer:focus-within > .ui-ccc::after {
+  filter: brightness(1.16) saturate(1.12);
+}
+
+[data-kettu-pane='side-chat'] .kettu-composer > .ui-ccc::after {
+  display: none;
 }
 
 [data-kettu-slot='composer-send'] {
