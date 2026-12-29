@@ -1,17 +1,29 @@
-/* An eclipse in place of Kettu's dots, in one shape: the crescent of light a moon leaves uncovered.
-   It goes round while the agent works (calm in thought, brisk at a tool, slow and dim while the
-   model is awaited, amber once that takes long). When it is your turn the moon stands dead centre:
-   an even ring of gold, still. */
+/* An eclipse in place of Kettu's dots: always one dark moon and its light, in two or three flat
+   shapes, and what the light does tells what the agent is at.
+     think    a crescent goes round the moon            search   two arcs look this way and that
+     execute  a star runs along an orbit                fetch    rings go out from the moon
+     read     the moon passes across the sun            compact  motes of light fall in to it
+     edit     the ring is drawn, then wiped away        work     the corona breathes
+     idle     a broken ring, slow and dim; amber once the model has been silent for a while; with a
+              star on it while tasks run in the background
+     total    your turn: a full ring of gold, still after one ripple; with a gem when it asks
+   Lavender is thought and reading, teal the star of work, gold what goes to or waits for you. */
 :scope {
   --light: #cdb8f6;
+  --star: #7fe3de;
   --gold: #f0cf82;
   --late: #f0c46a;
+  --moon: #0a0919;
+  --moon-edge: rgb(205 184 246 / 16%);
 }
 
 :scope[data-mode='light'] {
   --light: #1d6b80;
+  --star: #b8862a;
   --gold: #b07d1c;
   --late: #a8750f;
+  --moon: #e3e6db;
+  --moon-edge: rgb(29 107 128 / 26%);
 }
 
 .line {
@@ -19,40 +31,130 @@
   align-items: center;
   gap: 8px;
   min-width: 0;
-  height: calc(20px * var(--ui-scale));
-  margin-top: 16px;
+  height: calc(22px * var(--ui-scale));
+  margin-top: 14px;
+  margin-left: calc(-1px * var(--ui-scale));
   color: var(--text-secondary);
   font-size: calc(12.5px * var(--ui-scale));
   white-space: nowrap;
 }
 
-.sun {
+/* ------------------------------------------------------------------ the shapes, 22px across */
+.sky {
   flex: none;
-  width: calc(18px * var(--ui-scale));
-  height: calc(18px * var(--ui-scale));
+  width: calc(22px * var(--ui-scale));
+  height: calc(22px * var(--ui-scale));
   overflow: visible;
-}
-
-.crescent {
-  fill: var(--light);
-  transform-origin: 9px 9px;
-}
-
-.annulus {
   fill: none;
-  stroke: var(--gold);
+  stroke-linecap: round;
+}
+
+.sky g,
+.sky circle,
+.sky path {
+  transform-box: view-box;
+  transform-origin: 12px 12px;
+}
+
+.moon {
+  fill: var(--moon);
+  stroke: var(--moon-edge);
+  stroke-width: 0.8;
+}
+
+.moon.lit {
+  stroke: var(--light);
+  stroke-width: 1.4;
+}
+
+.crescent,
+.sun {
+  fill: var(--light);
+}
+
+.arc {
+  stroke: var(--light);
   stroke-width: 1.7;
 }
 
-.sun[data-pace='slow'] {
+.orbit,
+.rim {
+  stroke: var(--light);
+  stroke-width: 1;
+  opacity: 0.32;
+}
+
+.execute .orbit {
+  stroke: var(--gold);
   opacity: 0.6;
 }
 
-.sun[data-late='true'] {
+.star {
+  fill: var(--star);
+}
+
+.wave {
+  stroke: var(--light);
+  stroke-width: 1.4;
+  opacity: 0.55;
+}
+
+.wave.second {
+  opacity: 0;
+}
+
+.motes {
+  stroke: var(--gold);
+  stroke-width: 2.4;
+}
+
+.draw {
+  rotate: -90deg;
+}
+
+/* (where nothing may move, the sun stays half covered) */
+.pass {
+  translate: 5px 0;
+}
+
+.corona {
+  stroke: var(--light);
+  stroke-width: 2.6;
+  opacity: 0.32;
+}
+
+.dashes {
+  stroke: var(--light);
+  stroke-width: 1.4;
+  stroke-linecap: butt;
+  opacity: 0.6;
+}
+
+.sky[data-late='true'] {
   --light: var(--late);
+}
+
+.sky[data-late='true'] .dashes {
   opacity: 1;
 }
 
+.ring {
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+
+.ripple {
+  opacity: 0;
+}
+
+.gem {
+  fill: var(--gold);
+  stroke: var(--bg-app);
+  stroke-width: 1.2;
+  paint-order: stroke;
+}
+
+/* ------------------------------------------------------------------ the words */
 .words {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -68,13 +170,13 @@
   font-variant-numeric: tabular-nums;
 }
 
-.idle[data-late='true'] {
+.wait[data-late='true'] {
   color: var(--late);
 }
 
 .error {
   overflow: hidden;
-  margin-left: calc(26px * var(--ui-scale));
+  margin-left: calc(29px * var(--ui-scale));
   color: var(--text-tertiary);
   font-family: var(--font-mono);
   font-size: calc(11.5px * var(--ui-scale));
@@ -82,25 +184,34 @@
   white-space: nowrap;
 }
 
-@keyframes ais-round {
-  to { rotate: 1turn; }
-}
+/* ------------------------------------------------------------------ what the light does */
+@keyframes ais-appear { from { opacity: 0; } }
+@keyframes ais-round { to { rotate: 1turn; } }
+@keyframes ais-pass { from { translate: -15.6px 0; } to { translate: 15.6px 0; } }
+@keyframes ais-sway { 0%, 100% { rotate: -40deg; } 50% { rotate: 130deg; } }
+@keyframes ais-draw { from { stroke-dashoffset: 100; } 45%, 60% { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+@keyframes ais-out { from { scale: 0.44; opacity: 0; } 25% { opacity: 0.85; } to { scale: 1.12; opacity: 0; } }
+@keyframes ais-in { from { scale: 1.08; opacity: 0; } 30%, 75% { opacity: 1; } to { scale: 0.42; opacity: 0; } }
+@keyframes ais-breathe { 50% { opacity: 0.68; scale: 1.05; } }
+@keyframes ais-ripple { from { scale: 1; opacity: 0.8; } to { scale: 1.42; opacity: 0; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope .crescent {
-    animation: ais-round 2.8s linear infinite;
-  }
-
-  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope [data-pace='brisk'] .crescent {
-    animation-duration: 1.5s;
-  }
-
-  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope [data-pace='slow'] .crescent {
-    animation-duration: 6s;
-  }
+  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope .sky > g { animation: ais-appear 0.3s ease; }
+  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope .think .turn { animation: ais-round 2.8s linear infinite; }
+  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope .execute .turn { animation: ais-round 1.7s linear infinite; }
+  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope .read .pass { animation: ais-pass 2.6s linear infinite; }
+  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope .search .sway { animation: ais-sway 2.4s ease-in-out infinite; }
+  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope .edit .draw { animation: ais-draw 2.4s ease-in-out infinite; }
+  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope .fetch .wave { animation: ais-out 2.2s linear infinite; }
+  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope .compact .fall { animation: ais-in 2.2s ease-in infinite; }
+  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope .second { animation-delay: -1.1s; }
+  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope .idle .turn { animation: ais-round 9s linear infinite; }
+  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope .work .corona { animation: ais-breathe 2.6s ease-in-out infinite; }
+  :root:not([data-reduce-motion='always'], [data-motion-none], [data-page-hidden]) :scope .total .ripple { animation: ais-ripple 1.1s ease-out 0.2s; }
 }
 
 @media (forced-colors: active) {
-  .crescent { fill: CanvasText; }
-  .annulus { stroke: CanvasText; }
+  .moon { fill: Canvas; stroke: CanvasText; }
+  .crescent, .sun, .star, .gem { fill: CanvasText; }
+  .arc, .orbit, .rim, .wave, .corona, .dashes, .ring { stroke: CanvasText; }
 }

@@ -147,6 +147,13 @@ try {
   const got = (await c.send("Runtime.evaluate", { expression: "getComputedStyle(document.documentElement).getPropertyValue('--bg-app').trim().toLowerCase()", returnByValue: true })).result?.value;
   if (want && got !== want) throw new Error(`Kettu refused the theme (--bg-app is ${got}, not ${want}): check theme.css`);
   const ev = async (expr) => (await c.send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true })).result?.value;
+  // a part with a mistake in it is dropped without a word, and Kettu draws its own
+  const parts = fs.existsSync(path.join(dist, "components")) ? fs.readdirSync(path.join(dist, "components")).filter((f) => f.endsWith(".html")).map((f) => f.slice(0, -5)) : [];
+  if (parts.length) {
+    const read = await ev(`window.kettu.themes.readComponents(${JSON.stringify(slug)}).then((l) => l.map((c) => c.id), () => null)`);
+    const missing = read ? parts.filter((id) => !read.includes(id)) : [];
+    if (missing.length) throw new Error(`Kettu refused ${missing.join(", ")}: check components/`);
+  }
   const run = async (s) => {
     if (s.wait) await sleep(s.wait);
     if (s.size) {

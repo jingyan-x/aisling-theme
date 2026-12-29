@@ -1,18 +1,66 @@
 <div class="line" data-waiting="{waiting}">
-  <svg
-    class="sun"
-    viewBox="0 0 18 18"
-    aria-hidden="true"
-    data-pace="{phase == 'waiting_model' || phase == 'waiting_background' ? 'slow' : (phase == 'thinking' ? 'calm' : 'brisk')}"
-    data-late="{silent.seconds > 20}"
-  >
-    <path
-      class="crescent"
-      k-if="!waiting"
-      fill-rule="evenodd"
-      d="M9 1.75a7.25 7.25 0 1 1 0 14.5a7.25 7.25 0 1 1 0-14.5ZM10.1 2.85a6.15 6.15 0 1 0 0 12.3a6.15 6.15 0 1 0 0-12.3Z"
-    />
-    <circle class="annulus" k-if="waiting" cx="9" cy="9" r="6.4" />
+  <svg class="sky" viewBox="0 0 24 24" aria-hidden="true" data-late="{silent.seconds > 20}">
+    <g class="think" k-if="!waiting && phase == 'thinking'">
+      <circle class="moon" cx="12" cy="12" r="6.6" />
+      <path
+        class="crescent turn"
+        fill-rule="evenodd"
+        d="M12 2.6a9.4 9.4 0 1 1 0 18.8a9.4 9.4 0 1 1 0-18.8ZM13.5 4.1a7.9 7.9 0 1 0 0 15.8a7.9 7.9 0 1 0 0-15.8Z"
+      />
+    </g>
+    <g class="execute" k-if="!waiting && phase == 'execute'">
+      <circle class="orbit" cx="12" cy="12" r="9.2" />
+      <circle class="moon" cx="12" cy="12" r="5" />
+      <g class="turn"><circle class="star" cx="12" cy="2.8" r="2.1" /></g>
+    </g>
+    <g class="read" k-if="!waiting && phase == 'read'">
+      <clipPath id="disc"><circle cx="12" cy="12" r="7.6" /></clipPath>
+      <g clip-path="url(#disc)">
+        <circle class="sun" cx="12" cy="12" r="7.6" />
+        <circle class="moon pass" cx="12" cy="12" r="7.7" />
+      </g>
+      <circle class="rim" cx="12" cy="12" r="9.2" />
+    </g>
+    <g class="search" k-if="!waiting && phase == 'search'">
+      <circle class="moon" cx="12" cy="12" r="5.6" />
+      <circle class="arc sway" cx="12" cy="12" r="9.2" pathLength="100" stroke-dasharray="17 33" />
+    </g>
+    <g class="fetch" k-if="!waiting && phase == 'fetch'">
+      <circle class="wave" cx="12" cy="12" r="9.8" />
+      <circle class="wave second" cx="12" cy="12" r="9.8" />
+      <circle class="moon lit" cx="12" cy="12" r="4.2" />
+    </g>
+    <g class="edit" k-if="!waiting && phase == 'edit'">
+      <circle class="orbit" cx="12" cy="12" r="9.2" />
+      <circle class="moon" cx="12" cy="12" r="6.2" />
+      <circle class="arc draw" cx="12" cy="12" r="9.2" pathLength="100" stroke-dasharray="100 100" />
+    </g>
+    <g class="compact" k-if="!waiting && phase == 'compacting'">
+      <g class="fall"><path class="motes" d="M12 1.8v0M22.2 12v0M12 22.2v0M1.8 12v0" /></g>
+      <g class="fall second"><path class="motes" d="M4.8 4.8v0M19.2 4.8v0M19.2 19.2v0M4.8 19.2v0" /></g>
+      <circle class="moon lit" cx="12" cy="12" r="4.6" />
+    </g>
+    <g class="idle" k-if="!waiting && (phase == 'waiting_model' || phase == 'waiting_background')">
+      <circle class="moon" cx="12" cy="12" r="6" />
+      <g class="turn">
+        <circle class="dashes" cx="12" cy="12" r="9.2" pathLength="48" stroke-dasharray="2.1 1.9" />
+        <circle class="star" k-if="phase == 'waiting_background'" cx="12" cy="2.8" r="2.1" />
+      </g>
+    </g>
+    <g
+      class="work"
+      k-if="!waiting && phase != 'thinking' && phase != 'execute' && phase != 'read' && phase != 'search' && phase != 'fetch' && phase != 'edit' && phase != 'compacting' && phase != 'waiting_model' && phase != 'waiting_background'"
+    >
+      <circle class="corona" cx="12" cy="12" r="9.4" />
+      <circle class="arc" cx="12" cy="12" r="7.6" />
+      <circle class="moon" cx="12" cy="12" r="6.9" />
+    </g>
+    <g class="total" k-if="waiting">
+      <circle class="moon" cx="12" cy="12" r="7.4" />
+      <circle class="ring" cx="12" cy="12" r="8.4" />
+      <circle class="ring ripple" cx="12" cy="12" r="8.4" />
+      <path class="gem" k-if="phase == 'question'" d="M18.2 1.2Q18.9 5.1 22.8 5.8Q18.9 6.5 18.2 10.4Q17.5 6.5 13.6 5.8Q17.5 5.1 18.2 1.2Z" />
+    </g>
   </svg>
   <span class="words">{label}</span>
   <span class="count" k-if="since != null">{since | span}</span>
@@ -20,6 +68,6 @@
   <span class="count" k-if="thinkingTokens && phase == 'thinking'" k-fold="1"
     >{lang == 'zh-CN' ? '思考约 ' : 'thought ~'}{thinkingTokens | tokens}</span
   >
-  <span class="count idle" k-if="silent" data-late="{silent.seconds > 20}">{lang == 'zh-CN' ? '已等 ' : 'idle '}{silent.seconds | clock}</span>
+  <span class="count wait" k-if="silent" data-late="{silent.seconds > 20}">{lang == 'zh-CN' ? '已等 ' : 'idle '}{silent.seconds | clock}</span>
 </div>
 <div class="error" k-if="silent.error" title="{silent.error}">{silent.error}</div>
