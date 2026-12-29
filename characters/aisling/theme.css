@@ -231,7 +231,7 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .ke
 }
 
 /* how far the session's rows widen or narrow: opening, from the whole pane area (read off Kettu's
-   main area, the nearest size container, 8px wider than the pane area; each row is a further 11px
+   main area, the nearest size container, as wide as the pane area in Kettu 0.2.0; each row is 11px
    narrower for the scrollbar's gutter), closing, by what Kettu measured the panel to be. A row's
    width now is the row's own (100%), so nothing needs laying out again to know it */
 @property --ais-pa-w {
@@ -262,9 +262,12 @@ html[data-theme='dark'] .kettu-theme-bg[data-theme-bg-region='window']:has(> .ke
 }
 
 /* the measures go down only the few boxes between the session and its two rows (the whole
-   conversation taking them on had it worked out again at every step of a slide) */
+   conversation taking them on had it worked out again at every step of a slide). Every box on the
+   way has to be here: one left out reads them as 0 to all below it. (By 0.1.112 Kettu had put the session
+   in a box of its own, [data-kept-slot], and the conversation was thrown 600px to the left) */
 .kettu-pane-area > #content > div,
-.kettu-pane-area > #content :is(.kp-main-col, .kp-main-col__body, [data-split-root], [data-kettu-region='sheet'], .ks-session, .ks-session-stage, .ks-session-stage__main, .ks-session-stage__body, .ks-thread, [data-slot='message-scroller-viewport'], .ks-thread__slot, .ks-composer-gutter, .ks-composer-gutter__inner) {
+.kettu-pane-area > #content :is([data-split-root], [data-kettu-region='sheet']) > div,
+.kettu-pane-area > #content :is(.kp-main-col, .kp-main-col__body, [data-split-root], [data-kettu-region='sheet'], [data-kept-slot], .ks-session, .ks-session-stage, .ks-session-stage__main, .ks-session-stage__body, .ks-thread, [data-slot='message-scroller-viewport'], .ks-thread__slot, .ks-composer-gutter, .ks-composer-gutter__inner, .ks-column-scroller) {
   --ais-pa-w: inherit;
   --ais-glide-d: inherit;
 }
@@ -301,13 +304,14 @@ html .kettu-pane-area[data-glide='open'] > #content .ks-session-stage[data-board
 /* the reading column (its row: the conversation's slot, less the board; the column: up to
    --thread-column + 64px, centred) and the composer (its row: the gutter's inside, which the board
    already narrows, less its 32px sides; the column: up to --thread-column). --ais-shift is where
-   each was, measured from where it now is */
+   each was, measured from where it now is. (Opening, it is held above minus the pane area's width:
+   should a measure not arrive, that is 0, and the row stays put instead of being thrown aside) */
 html .kettu-pane-area[data-glide='open'] > #content .ks-thread__slot {
-  --ais-shift: calc(max(0px, (var(--ais-pa-w) - 19px - var(--ais-rail-was) - var(--thread-column) - 64px) / 2) - max(0px, (100% - var(--ais-rail-now) - var(--thread-column) - 64px) / 2));
+  --ais-shift: max(-1 * var(--ais-pa-w), max(0px, (var(--ais-pa-w) - 11px - var(--ais-rail-was) - var(--thread-column) - 64px) / 2) - max(0px, (100% - var(--ais-rail-now) - var(--thread-column) - 64px) / 2));
 }
 
 html .kettu-pane-area[data-glide='open'] > #content .ks-composer-gutter__inner {
-  --ais-shift: calc(max(0px, (var(--ais-pa-w) - 19px - var(--ais-rail-was) - 64px - var(--thread-column)) / 2) - max(0px, (100% - 64px - var(--thread-column)) / 2));
+  --ais-shift: max(-1 * var(--ais-pa-w), max(0px, (var(--ais-pa-w) - 11px - var(--ais-rail-was) - 64px - var(--thread-column)) / 2) - max(0px, (100% - 64px - var(--thread-column)) / 2));
 }
 
 html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .ks-thread__slot {
@@ -316,6 +320,16 @@ html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .
 
 html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .ks-composer-gutter__inner {
   --ais-shift: calc(max(0px, (100% + var(--ais-rail-now) - var(--ais-glide-d) - 64px - var(--thread-column)) / 2) - max(0px, (100% - 64px - var(--thread-column)) / 2));
+}
+
+/* the new-session page is one column in a scroller of its own: up to 672px, centred, never nearer
+   to a side than 24px */
+html .kettu-pane-area[data-glide='open'] > #content [data-kettu-region='new'] .ks-column-scroller {
+  --ais-shift: max(-1 * var(--ais-pa-w), max(24px, (var(--ais-pa-w) - 2 * var(--border-width, 1px) - 672px) / 2) - max(24px, (100% - 672px) / 2));
+}
+
+html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content [data-kettu-region='new'] .ks-column-scroller {
+  --ais-shift: calc(max(24px, (100% - var(--ais-glide-d) - 672px) / 2) - max(24px, (100% - 672px) / 2));
 }
 
 /* this slide already carries the board's part, so Kettu's own slide of the column for the board
@@ -339,16 +353,33 @@ html .kettu-pane-area[data-glide] > #content .ks-session-stage .ks-composer-colu
 html .kettu-pane-area[data-glide='open'] > #content .ks-session-stage:not([data-board-glide-mode='clip']) .ks-thread__slot,
 html .kettu-pane-area[data-glide='open'] > #content .ks-composer-gutter__inner,
 html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .ks-session-stage:not([data-board-glide-mode='clip']) .ks-thread__slot,
-html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .ks-composer-gutter__inner {
+html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content .ks-composer-gutter__inner,
+html .kettu-pane-area[data-glide='open'] > #content [data-kettu-region='new'] .ks-column-scroller,
+html .kettu-pane-area[data-glide='close'][data-glide-ready='split'] > #content [data-kettu-region='new'] .ks-column-scroller {
   will-change: translate;
   animation: ais-glide-shift calc(0.42s * var(--motion-scale, 1)) var(--ease, cubic-bezier(0.22, 1, 0.36, 1)) both;
+}
+
+/* Opening, the session is cut to its new width at once while its rows still stand where they were,
+   so in a window that is not very wide their right ends were sliced off until they had moved in. For
+   the length of the slide nothing cuts them there and the panel comes in over them. The scroller has
+   to clip, so it keeps its old width instead, the difference as padding: its text is laid out at the
+   new width either way, and nothing in a long conversation is worked out again */
+html .kettu-pane-area[data-glide='open'] > #content :is([data-kettu-region='sheet'], .ks-session-stage, .ks-thread) {
+  overflow: visible;
+}
+
+html .kettu-pane-area[data-glide='open'] > #content [data-slot='message-scroller-viewport'] {
+  width: max(100%, var(--ais-pa-w) - 2 * var(--border-width, 1px));
+  padding-right: calc(max(100%, var(--ais-pa-w) - 2 * var(--border-width, 1px)) - 100%);
 }
 
 /* where Kettu only fades the panel in, it slides in from the edge too; Kettu's own slide eases out
    hard (most of the way in the first tenth of a second), so here the panel and the session take an
    even curve that reads as a slide */
 html .kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > #content .ks-session-stage .ks-thread__slot,
-html .kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > #content .ks-composer-gutter__inner {
+html .kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > #content .ks-composer-gutter__inner,
+html .kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > #content [data-kettu-region='new'] .ks-column-scroller {
   animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -430,14 +461,14 @@ html .kettu-pane-area[data-glide='open'][data-glide-ready='overlay'] > [data-pan
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html .kettu-pane-area[data-glide] > #content :is(.ks-thread__slot, .ks-composer-gutter__inner),
+  html .kettu-pane-area[data-glide] > #content :is(.ks-thread__slot, .ks-composer-gutter__inner, .ks-column-scroller),
   html .kettu-pane-area[data-glide] > [data-panel]:not(#content),
   html .kettu-pane-area[data-glide] > [data-panel]:not(#content) .kp-pane {
     animation: none;
   }
 }
 
-:root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > #content :is(.ks-thread__slot, .ks-composer-gutter__inner),
+:root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > #content :is(.ks-thread__slot, .ks-composer-gutter__inner, .ks-column-scroller),
 :root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > [data-panel]:not(#content),
 :root[data-reduce-motion='always'] .kettu-pane-area[data-glide] > [data-panel]:not(#content) .kp-pane {
   animation: none;
